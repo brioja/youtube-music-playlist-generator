@@ -1,7 +1,7 @@
 # ytm-classical
 
 Builds classical-music discovery playlists for YouTube Music, with **each work appearing once**.
-It searches across 92 composers from Hildegard to Caroline Shaw. For each piece it finds, it keeps
+It searches across about 225 composers from Hildegard to Caroline Shaw. For each piece it finds, it keeps
 one performance of one movement. It also skips anything it suggested in an earlier run, so every
 playlist is new music.
 
