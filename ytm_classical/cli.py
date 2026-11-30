@@ -215,6 +215,35 @@ def _save_playlist(yt: YTMusic, title: str, desc: str, ids: list[str], public: b
     return pid
 
 
+def _playlist_entries(yt: YTMusic, pid: str) -> tuple[list[dict], list[dict]]:
+    """The playlist's entries, split into (first copies, later copies of the same video).
+
+    Read once, before changing anything: YouTube can serve a stale playlist for a while after an
+    edit. Later copies appear when YouTube files a newly added track under a video id that's
+    already in the playlist (one song, several ids), which no check before adding can see.
+    """
+    seen, keep, extra = set(), [], []
+    for t in yt.get_playlist(pid, limit=None)["tracks"]:
+        if not t.get("videoId"):
+            continue
+        (extra if t["videoId"] in seen else keep).append(t)
+        seen.add(t["videoId"])
+    return keep, extra
+
+
+def _remove_entries(yt: YTMusic, pid: str, entries: list[dict], why: str) -> bool:
+    """Remove these playlist entries, in batches; say how many went and why."""
+    entries = [t for t in entries if t.get("setVideoId")]
+    for i in range(0, len(entries), ADD_BATCH):
+        r = yt.remove_playlist_items(pid, entries[i:i + ADD_BATCH])
+        if "SUCCEEDED" not in str(r):
+            print(f"Removing tracks failed: {r}", file=sys.stderr)
+            return False
+    if entries:
+        print(f"Removed {len(entries)} {why}.", file=sys.stderr)
+    return True
+
+
 def _fantasy_files(pid: str) -> tuple[Path, Path]:
     return FANTASY_DIR / f"{pid}.json", FANTASY_DIR / f"{pid}.leftovers.json"
 
@@ -227,12 +256,21 @@ def _latest_fantasy_playlist() -> str | None:
 
 def fantasy_refill(yt: YTMusic, gen: FantasyGenerator, pid: str, size: int, blocklist) -> int:
     tracks_file, leftovers_file = _fantasy_files(pid)
-    current = fz.playlist_tracks(yt, pid)
+    entries, extra = _playlist_entries(yt, pid)
+    if not _remove_entries(yt, pid, extra, "duplicate(s)"):
+        return 1
+    current = fz.from_playlist(entries)
     saved = fz.load_tracks(tracks_file)
     removed = fz.load_tracks(FANTASY_REMOVED)
     leftovers = fz.load_tracks(leftovers_file)
     if not saved:  # first refill of a playlist made before leftovers were kept
         saved = current
+    pruned = {t.video_id for t in current if fz.unwanted(t, blocklist)}
+    if not _remove_entries(yt, pid, [t for t in entries if t["videoId"] in pruned],
+                           "track(s) that no longer pass the filters"):
+        return 1
+    current = [t for t in current if t.video_id not in pruned]
+    saved = [t for t in saved if t.video_id not in pruned]  # filtered out, not removed by hand
     newly_removed, add, rest = fz.refill_plan(current, saved, leftovers, removed, size, blocklist)
     if newly_removed:
         removed += newly_removed
@@ -249,6 +287,24 @@ def fantasy_refill(yt: YTMusic, gen: FantasyGenerator, pid: str, size: int, bloc
     fz.save_tracks(leftovers_file, rest)
     print(f"Added {len(add)} track(s): {len(current) + len(add)} in the playlist, {len(rest)} leftovers kept "
           f"in {leftovers_file}")
+    print(f"https://music.youtube.com/playlist?list={pid}")
+    return 0
+
+
+def classical_refill(yt: YTMusic, gen: Generator, pid: str, size: int) -> int:
+    entries, extra = _playlist_entries(yt, pid)
+    if not _remove_entries(yt, pid, extra, "duplicate(s)"):
+        return 1
+    current = [(t["videoId"], f"{t.get('title') or ''} {(t.get('album') or {}).get('name') or ''}")
+               for t in entries]
+    print(f"{len(current)} tracks in the playlist; searching for what passes the filters…", file=sys.stderr)
+    remove, add = gen.refill_plan(current, size)
+    gone = set(remove)
+    if not _remove_entries(yt, pid, [t for t in entries if t["videoId"] in gone], "track(s) that fail the filters"):
+        return 1
+    if add and not _add_tracks(yt, pid, [t.video_id for t in add]):
+        return 1
+    print(f"Removed {len(remove)}, added {len(add)}: {len(current) - len(remove) + len(add)} tracks.")
     print(f"https://music.youtube.com/playlist?list={pid}")
     return 0
 
@@ -331,6 +387,8 @@ def main(argv=None) -> int:
     p.add_argument("--composer", action="append", help="limit to composers matching this name (repeatable)")
     p.add_argument("--per-composer", type=int, default=2, help="max works per composer (default 2)")
     p.add_argument("--max-minutes", type=int, default=20, help="skip tracks longer than this (0 = no limit)")
+    p.add_argument("--min-minutes", type=float, default=2,
+                   help="skip tracks shorter than this, usually fragments of a bigger work (default 2, 0 = none)")
     p.add_argument("--exclude", action="append", default=[], help="title words to never include (repeatable)")
     p.add_argument("--blocklist", type=Path, default=DEFAULT_BLOCKLIST, help="file of titles to never include")
     p.add_argument("--auth", type=Path,
@@ -347,6 +405,12 @@ def main(argv=None) -> int:
     p.add_argument("--no-history", action="store_true", help="don't skip or record previously suggested works")
     p.add_argument("--reset-history", action="store_true", help="forget previously suggested works")
     p.add_argument("--seed", type=int, help="random seed, for repeatable output")
+    p.add_argument("--instrumental", action="store_true", help="leave out vocal works (songs, masses, opera, …)")
+    p.add_argument("--no-solo-piano", dest="solo_piano", action="store_false",
+                   help="leave out solo-piano works (piano chamber music and concertos stay)")
+    p.add_argument("--refill", metavar="PLAYLIST_ID",
+                   help="clean up an existing playlist instead of making one: remove tracks that don't pass "
+                        "the filters, then add new works until it has -n tracks")
     p.add_argument("-v", "--verbose", action="store_true", help="show dedup decisions")
     a = p.parse_args(argv)
 
@@ -366,8 +430,11 @@ def main(argv=None) -> int:
         yt, eras=a.era, composers=a.composer, per_composer=a.per_composer,
         blocklist=[*_read_blocklist(a.blocklist), *a.exclude],
         exclude=_listened_works(yt) if a.skip_listened else [],
-        history=history, max_minutes=a.max_minutes, rng=random.Random(a.seed),
+        history=history, max_minutes=a.max_minutes, min_minutes=a.min_minutes, rng=random.Random(a.seed),
+        instrumental=a.instrumental, solo_piano=a.solo_piano,
     )
+    if a.refill:
+        return classical_refill(yt, gen, a.refill, a.size)
     tracks = gen.generate(a.size)
     if a.verbose:
         for line in gen.log:

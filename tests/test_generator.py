@@ -35,3 +35,60 @@ def test_big_playlist_raises_per_composer_cap_and_uses_generic_forms(monkeypatch
 def test_small_playlist_keeps_per_composer_cap():
     gen = Generator(FakeYT(), composers=["Haydn"], per_composer=2, rng=random.Random(0))
     assert len(gen.generate(2)) == 2
+
+
+from ytm_classical.generator import solo_piano_text, vocal_text
+
+
+def test_vocal_text():
+    for t in ["Mass in B minor", "Winterreise: Gute Nacht (Lied)", "Requiem, K. 626", "Ave Maria",
+              "Dido and Aeneas: When I am laid in earth (soprano)"]:
+        assert vocal_text(t), t
+    for t in ["Songs Without Words, Op. 19", "Symphony No. 5", "Lieder ohne Worte", "Overture to Don Giovanni"]:
+        assert not vocal_text(t), t
+
+
+def test_solo_piano_text():
+    for t in ["Piano Sonata No. 14", "Nocturne Op. 9 No. 2", "Intermezzo Op. 117", "Songs Without Words",
+              "Prélude, choral et fugue"]:
+        assert solo_piano_text(t), t
+    for t in ["Piano Trio No. 2", "Piano Concerto No. 1", "Sonate pour alto et piano", "Organ prelude",
+              "Chorale Prelude BWV 639", "Prélude à l'après-midi d'un faune", "Images pour orchestre",
+              "Violin Sonata No. 9"]:
+        assert not solo_piano_text(t), t
+
+
+def test_filters_drop_bare_and_unwanted_forms():
+    gen = Generator(FakeYT(), composers=["Schubert"], instrumental=True, solo_piano=False)
+    forms = {f for _, f in gen._queries()}
+    assert "" not in forms and "lieder" not in forms and "impromptu" not in forms
+    assert "string quartet" in forms
+
+
+def test_refill_plan_removes_unwanted_and_adds_new_works(monkeypatch):
+    monkeypatch.setattr(generator, "SEARCH_WORKERS", 1)
+    gen = Generator(FakeYT(), composers=["Haydn"], per_composer=2, rng=random.Random(0),
+                    instrumental=True, solo_piano=False)
+    current = [("v0", "Symphony No. 0 in D: I. Allegro Symphonies"),
+               ("v1", "Symphony No. 1 in D: I. Allegro Symphonies (soprano)"),
+               ("song", "Wie Ulfru fischt, D.525")]
+    remove, add = gen.refill_plan(current, 10)
+    assert remove == ["v1", "song"]
+    assert len(add) == 9
+    assert "v0" not in {t.video_id for t in add}
+    assert len({t.work for t in add}) == 9
+
+
+def test_instrumental_needs_evidence_and_drops_vocal_only_composers():
+    gen = Generator(FakeYT(), instrumental=True)
+    assert "Giovanni Pierluigi da Palestrina" not in {c.name for c in gen.pool}
+    assert gen._unwanted("Sweet stay a while Dowland: Ayres") == "not clearly instrumental"
+    assert gen._unwanted("Quartet in C, Op. 74: I. Allegro Haydn: String Quartets") is None
+
+
+def test_min_minutes_skips_fragments():
+    from ytm_classical.generator import Track
+    from ytm_classical.works import work_id
+    gen = Generator(FakeYT(), min_minutes=2)
+    short = Track("v", "Gigue", ["Bach"], "Suites", 90, work_id("Johann Sebastian Bach", "Gigue"))
+    assert gen._blocked(short) == "too short"

@@ -68,6 +68,9 @@ or recent history.
 | `--composer` | all | name fragment, accents optional (repeatable) |
 | `--per-composer` | 2 | maximum number of works by one composer (raised automatically when `-n` needs more) |
 | `--max-minutes` | 20 | skip longer tracks (0 = no limit) |
+| `--min-minutes` | 2 | skip shorter tracks, usually one dance or song from a bigger work (0 = none) |
+| `--instrumental`, `--no-solo-piano` | | leave out vocal works, or solo-piano works (see below) |
+| `--refill PLAYLIST_ID` | | clean up an existing playlist and top it back up to `-n` |
 | `--exclude`, `--blocklist` | `blocklist.txt` | titles never to include, whoever performs them |
 | `--no-history`, `--reset-history` | | ignore or forget earlier suggestions (`~/.local/share/ytm-classical/history.json`) |
 | `--seed` | random | repeatable output |
@@ -79,6 +82,30 @@ or recent history.
 forms run out, the tool also searches each composer with generic forms (symphony, mass, nocturne, ...).
 It runs 6 searches in parallel and adds the tracks in batches of 100. Pass `--no-history` if your normal
 runs should still be able to pick these works.
+
+### Instrumental only, little solo piano
+
+```sh
+.venv/bin/ytm-classical -n 5000 --instrumental --no-solo-piano --no-history
+.venv/bin/ytm-classical -n 5000 --instrumental --no-solo-piano --refill PLAYLIST_ID
+```
+
+`--instrumental` leaves out vocal works such as songs, masses, opera, cantatas and choral music.
+`--no-solo-piano` leaves out solo-piano works such as sonatas, nocturnes, études and preludes. Piano
+chamber music and concertos stay. Both flags skip the vocal or piano forms when searching, and they also
+check each track's title and album.
+
+A bare composer search can return anything, so with either flag on a track has to turn up in an allowed
+search to count. That catches songs whose titles don't say they're songs, such as "Wie Ulfru fischt".
+`--instrumental` also needs an instrumental word in the title or album, such as a form, an instrument or
+a tempo marking. It leaves out composers known only for vocal music, such as Palestrina and Victoria.
+
+`--refill PLAYLIST_ID` cleans up an existing playlist:
+
+1. It removes every track that fails the filters.
+2. It adds new works until the playlist has `-n` tracks.
+
+A new work is never the same work as a track that's already in the playlist.
 
 ## Fantasy reading mode
 
@@ -103,6 +130,8 @@ YouTube Music has no "instrumental" or "combat" tag, so the filters are heuristi
   original Baldur's Gate, Icewind Dale and Neverwinter Nights soundtracks aren't on YouTube Music, so
   orchestral re-creations of them are included.
 - **No repeats:** the same title by the same artist counts once, whichever album it is on.
+- **No short cues:** tracks under 2 minutes, which are usually stings, jingles or cutscene cues, are left
+  out.
 
 When a sung or combat track gets through anyway, add its title to `fantasy-blocklist.txt`.
 
@@ -118,6 +147,8 @@ then run:
 
 This tops the playlist back up to 5,000 from the leftovers, or searches again if they run out. Tracks
 you removed are saved in `~/.local/share/ytm-classical/fantasy-removed.json` and never come back.
+It also removes tracks that no longer pass the filters, so tightening a filter and refilling cleans up
+an existing playlist.
 
 ## How the uniqueness check works
 

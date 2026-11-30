@@ -74,3 +74,20 @@ def test_refill_remembers_removed_tracks_and_tops_up_from_leftovers():
     assert [x.title for x in removed] == ["Easthaven"]
     assert [x.title for x in add] == ["Targos", "Bryn Shander"]  # not the other Easthaven, not blocklisted
     assert rest == []
+
+
+def test_unwanted_checks_length_album_and_title():
+    from ytm_classical.fantasy import Track, unwanted
+    ok = Track("a", "Elven Glade", "Composer", "Game OST", 200)
+    assert unwanted(ok) is None
+    assert unwanted(Track("b", "Elven Glade", "Composer", "Game OST", 90)) == "length"
+    assert unwanted(Track("c", "la pioggia", "Joe Hisaishi", "NOSTALGIA -PIANO STORIES III-", 200)) == "album"
+    assert unwanted(Track("d", "Gil on the Keys", "Composer", "Game OST", 200)) == "piano"
+
+
+def test_refill_plan_does_not_count_a_relisted_track_as_removed():
+    from ytm_classical.fantasy import Track, refill_plan
+    added = Track("omv-id", "Elven Glade", "Composer", "Game OST", 200)
+    listed = Track("atv-id", "Elven Glade", "Composer", "Game OST", 200)  # how YouTube shows it
+    newly_removed, _, _ = refill_plan([listed], [added], [], [], 1)
+    assert newly_removed == []

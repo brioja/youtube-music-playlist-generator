@@ -7,10 +7,13 @@ import math
 import random
 import re
 import sys
+import time
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
+
+import requests
 
 from .composers import COMPOSERS, Composer
 from .works import WorkId, norm, same_work, title_stem, work_id
@@ -32,9 +35,76 @@ GENERIC_FORMS = (
     "ballet", "opera", "aria", "mass", "motet", "requiem", "cantata", "oratorio", "madrigal", "songs",
     "lieder", "choral", "nocturne", "prelude", "fugue", "étude", "waltz", "mazurka", "variations",
     "fantasia", "dances", "organ", "piano", "harpsichord", "guitar", "flute", "clarinet", "oboe", "horn",
+    "string trio", "wind quintet", "horn concerto", "flute concerto", "clarinet concerto", "oboe concerto",
+    "trumpet concerto", "viola", "flute sonata", "clarinet sonata", "sinfonia", "concerto grosso",
+    "string orchestra", "chamber music", "symphony no. 1", "symphony no. 2", "symphony no. 3", "symphony no. 4",
+    "string quartet no. 1", "string quartet no. 2", "string quartet no. 3", "string quartet no. 4",
+    "symphony no. 5", "symphony no. 6", "symphony no. 7", "piano quintet", "piano quartet", "string sextet",
+    "serenade for strings", "sinfonia concertante", "march", "harp", "trumpet", "bassoon", "orchestral works",
 )
 
 SEARCH_WORKERS = 6
+
+# --instrumental: vocal music, by form name (for searches) and by track/album title.
+_VOCAL = re.compile(
+    r"\b(mass|masses|missa|messe|motets?|motetten|requiem|cantatas?|kantaten?|oratori\w*|madrigal\w*|lied|lieder|"
+    r"songs?|aria|arias|arie|opera|operas|chansons?|melodies|anthems?|hymns?|psalms?|psaume|magnificat|vespers?|"
+    r"vespro|stabat|gloria|kyrie|credo|agnus dei|te deum|chorus|choir|chor|ave maria|antiphons?|responsori\w*|"
+    r"lamentations?|vocal\w*|soprano|mezzo|tenor|baritone|countertenor|voices?|sung|salve regina|exsultate|"
+    r"tenebres|membra jesu|nuits d'ete|knoxville|l'amour de loin|sequence|ruckert|lute song)\b"
+)
+# Instrumental pieces whose names look vocal.
+_NOT_VOCAL = re.compile(r"\b(without words|ohne worte|instrumental|overtures?|transcri\w*|lachrimae)\b")
+
+# --no-solo-piano: solo-piano forms and named piano cycles.
+_SOLO_PIANO = re.compile(
+    r"\b(piano sonatas?|klaviersonaten?|sonates? pour piano|piano solo|solo piano|for piano|pour piano|fur klavier|"
+    r"nocturnes?|etudes?|mazurkas?|impromptus?|ballades?|barcarolles?|bagatelles?|gnossiennes?|gymnopedies?|"
+    r"polonaises?|preludes?|waltz|waltzes|valses?|intermezz[oi]|kinderszenen|lyric pieces|consolations?|"
+    r"annees de pelerinage|transcendental|keyboard sonata|keyboard suite|iberia|suite espanola|goyescas|"
+    r"danzas espanolas|danzas argentinas|estampes|images|miroirs|tombeau de couperin|overgrown path|"
+    r"visions fugitives|vingt regards|das jahr|pictures at an exhibition|fantasie|song without words|"
+    r"songs without words|the seasons|prelude chorale and fugue|prelude and fugue)\b"
+)
+# "Piano" with any of these is chamber or concerto music, not solo piano.
+_PIANO_PARTNER = re.compile(
+    r"\b(violin|viola|cello|violoncello|flute|clarinet|oboe|bassoon|horn|trumpet|trombone|orchestr\w*|"
+    r"concert[oi]s?|konzert\w*|trios?|quartets?|quartett|quintets?|quintett|sextets?|septets?|octets?|nonets?|"
+    r"four hands|4 hands|two pianos|2 pianos|duo|alto|organ|orgel|orgue|harpsichord|cembalo|clavecin|guitar|lute|"
+    r"chorale prelude|choralvorspiel|apres-midi|faune|orchestre)\b"
+)
+
+
+# --instrumental also wants positive evidence: a form, instrument or tempo word in the title or album.
+# Search results for a composer's "fantasia" can still be a motet or a song with no vocal word in it.
+_INSTRUMENTAL = re.compile(
+    r"\b(symphon\w*|sinfoni\w*|concert\w*|konzert\w*|sonat\w*|quartet\w*|quartett\w*|trios?|quintet\w*|"
+    r"sextet\w*|septet\w*|octet\w*|suite|overture\w*|ouverture|fantasi\w*|variation\w*|fugue|fuga|toccata|"
+    r"partita|passacaglia|chaconne|ciaccona|canzon\w*|ricercar\w*|pavan\w*|galliard|dances?|danzas?|tanz\w*|"
+    r"march\w*|rhapsod\w*|serenad\w*|divertiment\w*|cassation|poem|orchestr\w*|string\w*|violin|viola|cello|"
+    r"bass|flute|clarinet|oboe|bassoon|horn|trumpet|trombone|tuba|harp|guitar|lute|organ|orgel|harpsichord|"
+    r"clavecin|cembalo|recorder|viol|consort|instrumental|ballet|prelude|praeludium|preludio|intermezzo|minuet|"
+    r"menuet\w*|gigue|allemande|courante|sarabande|bourree|gavotte|scherzo|adagio|allegro\w*|andante|largo|"
+    r"presto|vivace|moderato|lento|rondo|idyll|elegy|elegie|nocturne|notturno|romance|caprice|capriccio|"
+    r"impromptu|bagatelle|etude|fanfare|sinfonietta|grosso|wind\w*|brass|ensemble|tombeau|lachrimae|"
+    r"voluntary|in nomine|fancy|ground|pieces|stucke|chamber|music for)\b"
+)
+
+
+def instrumental_text(text: str) -> bool:
+    return bool(_INSTRUMENTAL.search(norm(text)))
+
+
+def vocal_text(text: str) -> bool:
+    t = norm(text)
+    return bool(_VOCAL.search(t)) and not _NOT_VOCAL.search(t)
+
+
+def solo_piano_text(text: str) -> bool:
+    t = norm(text)
+    if _PIANO_PARTNER.search(t):
+        return False
+    return bool(_SOLO_PIANO.search(t)) or bool(re.search(r"\bpiano\b", t))
 
 
 _BARE_MOVEMENT = re.compile(r"^\s*(?:[ivxl]+|\d+)[.)]\s")
@@ -109,7 +179,8 @@ def movement_rank(t: Track) -> tuple:
 
 class Generator:
     def __init__(self, ytmusic, *, eras=None, composers=None, per_composer=2, blocklist=(),
-                 exclude: list[WorkId] = (), history: History | None = None, max_minutes=20, rng=None):
+                 exclude: list[WorkId] = (), history: History | None = None, max_minutes=20, min_minutes=0, rng=None,
+                 instrumental=False, solo_piano=True):
         self.yt = ytmusic
         self.rng = rng or random.Random()
         pool = [c for c in COMPOSERS if not eras or c.era in eras]
@@ -118,13 +189,19 @@ class Generator:
             pool = [c for c in pool if any(w in norm(c.name) for w in wanted)]
         if not pool:
             raise ValueError("no composers match the --era/--composer filters")
+        if instrumental:  # composers known only for vocal music (Palestrina, Victoria, ...)
+            pool = [c for c in pool if not c.forms or not all(vocal_text(f) for f in c.forms)] or pool
         self.pool = pool
+        self.search_limit = 20
         self.per_composer = per_composer
         self.blocklist = [title_stem(b) for b in blocklist]
         self.exclude = list(exclude)
         self.history = history
         self.max_s = max_minutes * 60
+        self.min_s = min_minutes * 60
         self.log: list[str] = []
+        self.instrumental = instrumental
+        self.solo_piano = solo_piano
 
     def _blocked(self, t: Track) -> str | None:
         stem = title_stem(t.title)
@@ -137,19 +214,42 @@ class Generator:
             return "suggested in an earlier run"
         if self.max_s and t.duration_s > self.max_s:
             return "too long"
+        if t.duration_s < self.min_s:  # a fragment of a bigger work, or a jingle
+            return "too short"
+        return self._unwanted(f"{t.title} {t.album}")
+
+    def _unwanted(self, text: str, evidence=True) -> str | None:
+        if self.instrumental and vocal_text(text):
+            return "vocal"
+        if self.instrumental and evidence and not instrumental_text(text):
+            return "not clearly instrumental"
+        if not self.solo_piano and solo_piano_text(text):
+            return "solo piano"
         return None
 
+    def _form_ok(self, form: str) -> bool:
+        if not form:  # a bare composer search returns anything, songs and piano included
+            return self.instrumental is False and self.solo_piano
+        return self._unwanted(form, evidence=False) is None
+
     def search(self, composer: Composer, form: str) -> list[Track]:
-        results = self.yt.search(f"{composer.name} {form}", filter="songs", limit=20)
+        for attempt in range(3):  # a 5,000-track run makes thousands of calls; ride out the odd timeout
+            try:
+                results = self.yt.search(f"{composer.name} {form}", filter="songs", limit=self.search_limit)
+                break
+            except (OSError, requests.RequestException):
+                if attempt == 2:
+                    raise
+                time.sleep(2 ** attempt)
         tracks = [t for t in map(to_track, results) if t and t.work.composer == composer.name]
         return tracks
 
     def _queries(self):
         """Each composer's own forms first; then generic forms, for playlists too big for those."""
-        own = [(c, f) for c in self.pool for f in c.forms]
+        own = [(c, f) for c in self.pool for f in c.forms if self._form_ok(f)]
         self.rng.shuffle(own)
         yield from own
-        extra = [(c, f) for c in self.pool for f in GENERIC_FORMS if f not in c.forms]
+        extra = [(c, f) for c in self.pool for f in GENERIC_FORMS if f not in c.forms and self._form_ok(f)]
         self.rng.shuffle(extra)
         yield from extra
 
@@ -213,3 +313,58 @@ class Generator:
                 per_comp[composer.name] = per_comp.get(composer.name, 0) + 1
         self.rng.shuffle(chosen)
         return chosen
+
+    def all_candidates(self) -> tuple[list[Track], dict[str, Track]]:
+        """Run every allowed search, uncapped: (one pick per distinct work, every acceptable track by video id).
+
+        The video ids say whether a track turns up for an allowed search at all, which is how an
+        untitled song ("Wie Ulfru fischt, D.525") is told apart from instrumental music.
+        """
+        self.search_limit = 40  # the whole pool is wanted, so look deeper than the first page
+        picks: list[Track] = []
+        by_composer: dict[str, list[Track]] = {}
+        ids: dict[str, Track] = {}
+        queries = list(self._queries())
+        for n, (composer, tracks) in enumerate(self._results(iter(queries), SEARCH_WORKERS), 1):
+            if n % 250 == 0:
+                print(f"  … {n}/{len(queries)} searches, {len(picks)} works", file=sys.stderr, flush=True)
+            for t in sorted(tracks, key=movement_rank):
+                if self._blocked(t):
+                    continue
+                ids.setdefault(t.video_id, t)
+                same = by_composer.setdefault(t.work.composer, [])
+                if not any(same_work(t.work, p.work) for p in same):
+                    same.append(t)
+                    picks.append(t)
+        self.rng.shuffle(picks)
+        return picks, ids
+
+    def refill_plan(self, current: list[tuple[str, str]], size: int) -> tuple[list[str], list[Track]]:
+        """Plan a playlist clean-up: (video ids to remove, tracks to add to get back to `size`).
+
+        `current` is the playlist as (video id, "title album") pairs. A track stays only if an
+        allowed search turns it up and its title doesn't look unwanted; new works are added that
+        aren't the same work as a kept one, capped per composer.
+        """
+        picks, by_id = self.all_candidates()
+        remove, kept = [], []
+        for vid, text in current:
+            if vid in by_id and self._unwanted(text) is None:
+                kept.append(by_id[vid])
+            else:
+                remove.append(vid)
+        need = size - len(kept)
+        cap = max(self.per_composer, math.ceil(2 * size / len(self.pool)))
+        by_composer: dict[str, list[WorkId]] = {}
+        for t in kept:
+            by_composer.setdefault(t.work.composer, []).append(t.work)
+        add: list[Track] = []
+        for t in picks:
+            if len(add) >= need:
+                break
+            works = by_composer.setdefault(t.work.composer, [])
+            if len(works) >= cap or any(same_work(t.work, w) for w in works):
+                continue
+            works.append(t.work)
+            add.append(t)
+        return remove, add

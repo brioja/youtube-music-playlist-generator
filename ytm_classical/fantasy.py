@@ -116,11 +116,11 @@ _COVER_ARTIST = re.compile(
     r"dan redfeld|homm fan|london music works|vitamin string|global stage orchestra|sirriffsalot|xeen music"
 )
 # Solo-piano versions of other tracks.
-_PIANO_TRACK = re.compile(r"\bpiano\b")
+_PIANO_TRACK = re.compile(r"\b(piano|on the keys)\b")
 # "(Extended)", "- Remastered", "[From ...]" and the like don't make a different track.
 _DECOR = re.compile(r"\s*[\(\[][^)\]]*[\)\]]|\s+-\s+.*$")
 
-MIN_S, MAX_S = 60, 30 * 60
+MIN_S, MAX_S = 120, 30 * 60  # under 2 minutes is usually a sting, jingle or cutscene cue
 WORKERS = 6
 
 
@@ -149,6 +149,15 @@ def rejected(title: str, blocklist=()) -> str | None:
     if _VOCAL.search(t) and "instrumental" not in t:
         return "vocal"
     return None
+
+
+def unwanted(t: Track, blocklist=()) -> str | None:
+    """Why a track (already in a playlist or kept as a leftover) no longer passes the filters."""
+    if not MIN_S <= t.duration_s <= MAX_S:
+        return "length"
+    if _JUNK_ALBUM.search(norm(t.album)) or _COVER_ARTIST.search(norm(t.artist)):
+        return "album"
+    return rejected(t.title, blocklist)
 
 
 class FantasyGenerator:
@@ -265,8 +274,12 @@ def save_tracks(path: Path, tracks: list[Track]) -> None:
 
 def playlist_tracks(yt, playlist_id: str) -> list[Track]:
     """What's in the playlist now, as Tracks (for the title+artist duplicate check)."""
+    return from_playlist(yt.get_playlist(playlist_id, limit=None).get("tracks") or [])
+
+
+def from_playlist(entries: list[dict]) -> list[Track]:
     out = []
-    for t in yt.get_playlist(playlist_id, limit=None).get("tracks") or []:
+    for t in entries:
         if t.get("videoId"):
             artist = ((t.get("artists") or [{}])[0]).get("name") or ""
             album = (t.get("album") or {}).get("name") or ""
@@ -281,11 +294,12 @@ def refill_plan(current: list[Track], saved: list[Track], leftovers: list[Track]
     Tracks that were in the playlist last time but aren't now were removed by hand, so they're
     remembered and never offered again.
     """
-    now = {t.video_id for t in current}
-    newly_removed = [t for t in saved if t.video_id not in now]
+    now, now_keys = {t.video_id for t in current}, {t.key for t in current}
+    # Matched on title+artist too: YouTube may list an added track under another video id.
+    newly_removed = [t for t in saved if t.video_id not in now and t.key not in now_keys]
     gone = [*removed, *newly_removed, *current]
     gone_ids, gone_keys = {t.video_id for t in gone}, {t.key for t in gone}
     usable = [t for t in leftovers
-              if t.video_id not in gone_ids and t.key not in gone_keys and not rejected(t.title, blocklist)]
+              if t.video_id not in gone_ids and t.key not in gone_keys and not unwanted(t, blocklist)]
     need = max(0, size - len(current))
     return newly_removed, usable[:need], usable[need:]
