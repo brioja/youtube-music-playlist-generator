@@ -13,11 +13,16 @@ from pathlib import Path
 from ytmusicapi import YTMusic
 
 from .composers import ERAS
+from . import fantasy as fz
+from .fantasy import FantasyGenerator
 from .generator import Generator, History, to_track
 
 DATA_DIR = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share")) / "ytm-classical"
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_BLOCKLIST = PROJECT_DIR / "blocklist.txt"
+FANTASY_BLOCKLIST = PROJECT_DIR / "fantasy-blocklist.txt"
+FANTASY_DIR = DATA_DIR / "fantasy"  # <playlist id>.json (its tracks) and .leftovers.json, per playlist
+FANTASY_REMOVED = DATA_DIR / "fantasy-removed.json"  # tracks you took out of a playlist: never again
 AUTH_CANDIDATES = [DATA_DIR / "browser.json", DATA_DIR / "oauth.json",
                    PROJECT_DIR / "browser.json", PROJECT_DIR / "oauth.json"]
 
@@ -188,10 +193,138 @@ def _client(auth: Path | None) -> YTMusic:
     return YTMusic(str(auth))  # browser.json from `ytmusicapi browser`
 
 
+def _add_tracks(yt: YTMusic, pid: str, ids: list[str]) -> bool:
+    for i in range(0, len(ids), ADD_BATCH):
+        r = yt.add_playlist_items(pid, ids[i:i + ADD_BATCH], duplicates=True)
+        if not (isinstance(r, dict) and r.get("status") == "STATUS_SUCCEEDED"):
+            print(f"Adding tracks {i + 1}-{i + ADD_BATCH} failed: {r}", file=sys.stderr)
+            return False
+    return True
+
+
+def _save_playlist(yt: YTMusic, title: str, desc: str, ids: list[str], public: bool) -> str | None:
+    """Create the playlist with the first batch of tracks, then add the rest in batches."""
+    privacy = "PUBLIC" if public else "PRIVATE"
+    pid = yt.create_playlist(title, desc, privacy_status=privacy, video_ids=ids[:ADD_BATCH])
+    if not isinstance(pid, str):
+        print(f"Playlist creation failed: {pid}", file=sys.stderr)
+        return None
+    if not _add_tracks(yt, pid, ids[ADD_BATCH:]):
+        return None
+    print(f"\nCreated: https://music.youtube.com/playlist?list={pid}")
+    return pid
+
+
+def _fantasy_files(pid: str) -> tuple[Path, Path]:
+    return FANTASY_DIR / f"{pid}.json", FANTASY_DIR / f"{pid}.leftovers.json"
+
+
+def _latest_fantasy_playlist() -> str | None:
+    files = sorted((p for p in FANTASY_DIR.glob("*.json") if not p.name.endswith(".leftovers.json")),
+                   key=lambda p: p.stat().st_mtime, reverse=True) if FANTASY_DIR.exists() else []
+    return files[0].stem if files else None
+
+
+def fantasy_refill(yt: YTMusic, gen: FantasyGenerator, pid: str, size: int, blocklist) -> int:
+    tracks_file, leftovers_file = _fantasy_files(pid)
+    current = fz.playlist_tracks(yt, pid)
+    saved = fz.load_tracks(tracks_file)
+    removed = fz.load_tracks(FANTASY_REMOVED)
+    leftovers = fz.load_tracks(leftovers_file)
+    if not saved:  # first refill of a playlist made before leftovers were kept
+        saved = current
+    newly_removed, add, rest = fz.refill_plan(current, saved, leftovers, removed, size, blocklist)
+    if newly_removed:
+        removed += newly_removed
+        fz.save_tracks(FANTASY_REMOVED, removed)
+        print(f"Remembered {len(newly_removed)} track(s) you removed; they won't come back.", file=sys.stderr)
+    need = size - len(current) - len(add)
+    if need > 0 or not leftovers_file.exists():  # leftovers ran dry (or were never saved): search again
+        fresh = gen.candidates(exclude=[*removed, *current, *add])
+        add += fresh[:max(need, 0)]
+        rest = fresh[max(need, 0):]
+    if add and not _add_tracks(yt, pid, [t.video_id for t in add]):
+        return 1
+    fz.save_tracks(tracks_file, current + add)
+    fz.save_tracks(leftovers_file, rest)
+    print(f"Added {len(add)} track(s): {len(current) + len(add)} in the playlist, {len(rest)} leftovers kept "
+          f"in {leftovers_file}")
+    print(f"https://music.youtube.com/playlist?list={pid}")
+    return 0
+
+
+def fantasy(argv) -> int:
+    p = argparse.ArgumentParser(
+        prog="ytm-classical fantasy",
+        description="Instrumental fantasy soundtrack music for reading: no battle or boss tracks, no repeats.")
+    p.add_argument("-n", "--size", type=int, default=MAX_PLAYLIST,
+                   help=f"number of tracks (default and max {MAX_PLAYLIST})")
+    p.add_argument("--blocklist", type=Path, default=FANTASY_BLOCKLIST,
+                   help=f"track titles to leave out, one per line (default: {FANTASY_BLOCKLIST})")
+    p.add_argument("--auth", type=Path, help="ytmusicapi auth file (default: same as the classical mode)")
+    p.add_argument("--no-create", dest="create", action="store_false",
+                   help="don't save; just print the tracks and a 50-track listen link")
+    p.add_argument("--title", help="playlist title (default: 'Fantasy reading <date>')")
+    p.add_argument("--public", action="store_true", help="make the playlist public (default private)")
+    p.add_argument("--seed", type=int, help="random seed, for repeatable output")
+    p.add_argument("--refill", nargs="?", const="latest", metavar="PLAYLIST_ID",
+                   help="top a fantasy playlist back up to -n tracks from its leftovers, after you removed "
+                        "tracks you didn't like (default: the last one made); removed tracks never come back")
+    p.add_argument("-v", "--verbose", action="store_true", help="show every skipped track and why")
+    a = p.parse_args(argv)
+    if not 1 <= a.size <= MAX_PLAYLIST:
+        p.error(f"-n must be between 1 and {MAX_PLAYLIST} (YouTube's playlist limit)")
+    if a.refill:
+        a.create = True
+    auth = a.auth or _default_auth()
+    if a.create and not auth:
+        p.error("saving needs a login: run `ytm-classical login --browser` once, or pass --no-create.")
+    yt = _client(auth)
+
+    blocklist = _read_blocklist(a.blocklist)
+    gen = FantasyGenerator(yt, blocklist=blocklist, rng=random.Random(a.seed))
+    if a.refill:
+        pid = _latest_fantasy_playlist() if a.refill == "latest" else a.refill
+        if not pid:
+            p.error("no fantasy playlist made yet: pass its id, e.g. --refill PLJe7DsTjMz_c")
+        return fantasy_refill(yt, gen, pid, a.size, blocklist)
+    candidates = gen.candidates(exclude=fz.load_tracks(FANTASY_REMOVED))
+    tracks, leftovers = candidates[:a.size], candidates[a.size:]
+    if a.verbose:
+        for line in gen.log:
+            print(f"  · {line}", file=sys.stderr)
+    if not tracks:
+        print("No tracks found.", file=sys.stderr)
+        return 1
+    if len(tracks) < a.size:
+        print(f"Only {len(tracks)} tracks passed the filters (asked for {a.size}).", file=sys.stderr)
+    width = len(str(len(tracks)))
+    for i, t in enumerate(tracks, 1):
+        mins, secs = divmod(t.duration_s, 60)
+        print(f"{i:>{width}}. {t.title} — {t.artist} ({t.album}, {mins}:{secs:02d})")
+
+    ids = [t.video_id for t in tracks]
+    if a.create:
+        title = a.title or f"Fantasy reading {dt.date.today():%Y-%m-%d}"
+        desc = "Generated by ytm-classical fantasy: instrumental, no battle or boss tracks, no repeats."
+        pid = _save_playlist(yt, title, desc, ids, a.public)
+        if not pid:
+            return 1
+        tracks_file, leftovers_file = _fantasy_files(pid)
+        fz.save_tracks(tracks_file, tracks)
+        fz.save_tracks(leftovers_file, leftovers)
+        print(f"{len(leftovers)} leftovers kept for `ytm-classical fantasy --refill`")
+        return 0
+    print(f"\nListen now: https://www.youtube.com/watch_videos?video_ids={','.join(ids[:50])}")
+    return 0
+
+
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if argv[:1] == ["login"]:
         return login(argv[1:])
+    if argv[:1] == ["fantasy"]:
+        return fantasy(argv[1:])
     p = argparse.ArgumentParser(prog="ytm-classical", description=__doc__)
     p.add_argument("-n", "--size", type=int, default=30, help=f"number of works (default 30, max {MAX_PLAYLIST})")
     p.add_argument("--era", action="append", choices=ERAS, help="limit to an era (repeatable)")
@@ -252,17 +385,8 @@ def main(argv=None) -> int:
     if a.create:
         title = a.title or f"Classical discoveries {dt.date.today():%Y-%m-%d}"
         desc = "Generated by ytm-classical: one performance per work, no repeats."
-        privacy = "PUBLIC" if a.public else "PRIVATE"
-        pid = yt.create_playlist(title, desc, privacy_status=privacy, video_ids=ids[:ADD_BATCH])
-        if not isinstance(pid, str):
-            print(f"Playlist creation failed: {pid}", file=sys.stderr)
+        if not _save_playlist(yt, title, desc, ids, a.public):
             return 1
-        for i in range(ADD_BATCH, len(ids), ADD_BATCH):  # big playlists are filled in batches
-            r = yt.add_playlist_items(pid, ids[i:i + ADD_BATCH], duplicates=True)
-            if not (isinstance(r, dict) and r.get("status") == "STATUS_SUCCEEDED"):
-                print(f"Adding tracks {i + 1}-{i + ADD_BATCH} failed: {r}", file=sys.stderr)
-                return 1
-        print(f"\nCreated: https://music.youtube.com/playlist?list={pid}")
     else:
         # Anonymous playlist, no login needed (YouTube caps these at 50 videos).
         print(f"\nListen now: https://www.youtube.com/watch_videos?video_ids={','.join(ids[:50])}")

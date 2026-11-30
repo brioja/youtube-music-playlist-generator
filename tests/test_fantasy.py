@@ -1,0 +1,76 @@
+import random
+
+from ytm_classical.fantasy import FantasyGenerator, Track, rejected
+
+
+def test_rejects_combat_and_vocal_titles():
+    assert rejected("Old Time Battles, Pt. 1") == "combat"
+    assert rejected("Boss Fight: Raphael") == "combat"
+    assert rejected("Harpy Song") == "vocal"
+    assert rejected("The Power (Choral Version)") == "vocal"
+    assert rejected("Dream Walk (Instrumental Version)") is None
+    assert rejected("The Colors of Underdark") is None
+    assert rejected("Down by the River", ["down by the river"]) == "blocklist"
+
+
+def test_same_title_and_artist_is_a_duplicate_across_albums():
+    a = Track("v1", "Main Theme (Remastered)", "Jeremy Soule", "Icewind Dale", 200)
+    b = Track("v2", "Main Theme", "Jeremy Soule", "Icewind Dale Anthology", 210)
+    assert a.key == b.key
+
+
+class FakeYT:
+    def search(self, query, filter, limit):
+        return [
+            {"type": "Album", "title": "Icewind Dale (Original Soundtrack)", "artists": [{"name": "Jeremy Soule"}],
+             "browseId": "A1"},
+            {"type": "Album", "title": "Icewind Dale Piano Covers", "artists": [{"name": "Someone"}],
+             "browseId": "A2"},
+            {"type": "Single", "title": "Icewind Dale Theme", "artists": [{"name": "Jeremy Soule"}],
+             "browseId": "A3"},
+        ]
+
+    def get_album(self, browse_id):
+        assert browse_id == "A1"
+        titles = ["Kuldahar", "Battle in the Snow", "Kuldahar (Extended)", "Easthaven", "Sting"]
+        return {"title": "Icewind Dale", "artists": [{"name": "Jeremy Soule"}],
+                "tracks": [{"videoId": f"v{i}", "title": t, "artists": [{"name": "Jeremy Soule"}],
+                            "duration_seconds": 30 if t == "Sting" else 180} for i, t in enumerate(titles)]}
+
+
+def test_generate_filters_albums_tracks_and_duplicates():
+    gen = FantasyGenerator(FakeYT(), rng=random.Random(0), seeds=[("Icewind Dale soundtrack", "icewind dale")],
+                           song_seeds=[])
+    assert sorted(t.title for t in gen.generate(100)) == ["Easthaven", "Kuldahar"]
+
+
+def test_rejects_solo_piano_versions():
+    assert rejected("Kuldahar (Piano Version)") == "piano"
+
+
+def test_guest_artist_on_a_soundtrack_is_dropped():
+    class YT(FakeYT):
+        def get_album(self, browse_id):
+            return {"title": "Icewind Dale", "artists": [{"name": "Jeremy Soule"}],
+                    "tracks": [{"videoId": "a", "title": "Kuldahar", "artists": [{"name": "Jeremy Soule"}],
+                                "duration_seconds": 180},
+                               {"videoId": "b", "title": "Into the West", "artists": [{"name": "Annie Lennox"}],
+                                "duration_seconds": 180}]}
+    gen = FantasyGenerator(YT(), rng=random.Random(0), seeds=[("Icewind Dale soundtrack", "icewind dale")],
+                           song_seeds=[])
+    assert [t.title for t in gen.generate(10)] == ["Kuldahar"]
+
+
+def test_refill_remembers_removed_tracks_and_tops_up_from_leftovers():
+    from ytm_classical.fantasy import refill_plan
+
+    def t(vid, title):
+        return Track(vid, title, "Jeremy Soule", "Icewind Dale", 180)
+
+    saved = [t("a", "Kuldahar"), t("b", "Easthaven"), t("c", "Lonelywood")]
+    current = [saved[0], saved[2]]  # "Easthaven" removed by hand
+    leftovers = [t("b2", "Easthaven (Extended)"), t("d", "Targos"), t("e", "Bryn Shander"), t("f", "Down by the River")]
+    removed, add, rest = refill_plan(current, saved, leftovers, [], size=4, blocklist=["down by the river"])
+    assert [x.title for x in removed] == ["Easthaven"]
+    assert [x.title for x in add] == ["Targos", "Bryn Shander"]  # not the other Easthaven, not blocklisted
+    assert rest == []

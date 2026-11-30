@@ -1,0 +1,18 @@
+# Fantasy mode: track titles to leave out (case-insensitive substring), for vocal or combat tracks
+# whose titles don't say so. Add a line whenever one plays while you're reading.
+
+# Baldur's Gate 3: sung tracks
+down by the river
+wash my dreams away
+i want to live (classical version)
+weeping dawn
+# Baldur's Gate 3: combat and boss music
+raphael's final act
+lead your fights
+nine blades
+twisted force
+cunning cruel crits
+gather your allies
+elder brain
+a threat from nether years
+shadows, curse and death

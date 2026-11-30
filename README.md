@@ -80,6 +80,45 @@ forms run out, the tool also searches each composer with generic forms (symphony
 It runs 6 searches in parallel and adds the tracks in batches of 100. Pass `--no-history` if your normal
 runs should still be able to pick these works.
 
+## Fantasy reading mode
+
+```sh
+.venv/bin/ytm-classical fantasy            # 5,000 tracks, saved as "Fantasy reading <date>"
+.venv/bin/ytm-classical fantasy -n 300 --no-create -v
+```
+
+Instrumental tracks from fantasy game, film and TV soundtracks (Forgotten Realms first: Baldur's Gate 3,
+Sword Coast Legends, Honor Among Thieves, plus Elder Scrolls, Witcher, Lord of the Rings, and composers
+such as Derek Fiechter, Adrian von Ziegler and Michael Ghelfi). The sources are listed in
+`ytm_classical/fantasy.py`.
+
+YouTube Music has no "instrumental" or "combat" tag, so the filters are heuristics:
+
+- **No battle or boss tracks:** titles with words like battle, boss, fight, siege or attack, and albums
+  named that way, are left out.
+- **Instrumental only:** titles with words like song, vocal, choir or lyrics are left out, unless they say
+  "instrumental". So are tracks credited to a guest artist on a single-composer soundtrack, which is how
+  sung songs show up ("I See Fire" on the Hobbit album).
+- **No covers:** no solo-piano or guitar versions, cover orchestras, loops, lo-fi or fan remixes. The
+  original Baldur's Gate, Icewind Dale and Neverwinter Nights soundtracks aren't on YouTube Music, so
+  orchestral re-creations of them are included.
+- **No repeats:** the same title by the same artist counts once, whichever album it is on.
+
+When a sung or combat track gets through anyway, add its title to `fantasy-blocklist.txt`.
+
+### Removing tracks you don't like
+
+Each playlist's tracks and the leftovers that didn't fit are kept locally in
+`~/.local/share/ytm-classical/fantasy/`, not in git. Delete tracks from the playlist in YouTube Music,
+then run:
+
+```sh
+.venv/bin/ytm-classical fantasy --refill               # the last playlist made, or pass its id
+```
+
+This tops the playlist back up to 5,000 from the leftovers, or searches again if they run out. Tracks
+you removed are saved in `~/.local/share/ytm-classical/fantasy-removed.json` and never come back.
+
 ## How the uniqueness check works
 
 Each search result is turned into a *work identity* (`ytm_classical/works.py`):
