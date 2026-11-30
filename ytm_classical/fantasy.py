@@ -11,14 +11,16 @@ import json
 import random
 import re
 import sys
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 from pathlib import Path
+from typing import Callable
 
 from .works import norm
 
 # (search query, text the album title or artist must contain). Forgotten Realms first.
-SEEDS: tuple[tuple[str, str], ...] = (
+SEEDS: tuple[tuple[str, str | tuple[str, ...]], ...] = (
     # Forgotten Realms / Dungeons & Dragons
     ("Baldur's Gate 3 soundtrack", "baldur's gate 3"),
     # The original Baldur's Gate, Icewind Dale and Neverwinter Nights soundtracks aren't on YouTube
@@ -135,7 +137,11 @@ class Track:
     @property
     def key(self) -> tuple[str, str]:
         """Same title by the same artist counts as the same track, whatever album it's on."""
-        return norm(_DECOR.sub("", self.title)), norm(self.artist)
+        return self.tune, norm(self.artist)
+
+    @property
+    def tune(self) -> str:
+        return norm(_DECOR.sub("", self.title))
 
 
 def rejected(title: str, blocklist=()) -> str | None:
@@ -151,23 +157,51 @@ def rejected(title: str, blocklist=()) -> str | None:
     return None
 
 
+@dataclass(frozen=True)
+class Mode:
+    """What a playlist mode searches for and what it leaves out."""
+    seeds: tuple[tuple[str, str], ...]
+    song_seeds: tuple[tuple[str, str], ...]
+    rejected: Callable[..., str | None]  # (title, blocklist) -> why a track title is out, or None
+    junk_album: re.Pattern  # album title + artists that aren't wanted
+    bad_artist: re.Pattern  # performers that aren't wanted (cover acts, drummers, singers, ...)
+    bad_album_title: re.Pattern | None = None
+    min_s: int = MIN_S
+    max_s: int = MAX_S
+    max_per_title: int | None = None  # versions of one tune by different artists (None = any number)
+
+    def unwanted(self, t: Track, blocklist=()) -> str | None:
+        """Why a track (already in a playlist or kept as a leftover) no longer passes the filters."""
+        if not self.min_s <= t.duration_s <= self.max_s:
+            return "length"
+        if self.junk_album.search(norm(t.album)) or self.bad_artist.search(norm(t.artist)):
+            return "album"
+        return self.rejected(t.title, blocklist)
+
+
+FANTASY = Mode(SEEDS, SONG_SEEDS, rejected, _JUNK_ALBUM, _COVER_ARTIST, bad_album_title=_COMBAT)
+
+
 def unwanted(t: Track, blocklist=()) -> str | None:
-    """Why a track (already in a playlist or kept as a leftover) no longer passes the filters."""
-    if not MIN_S <= t.duration_s <= MAX_S:
-        return "length"
-    if _JUNK_ALBUM.search(norm(t.album)) or _COVER_ARTIST.search(norm(t.artist)):
-        return "album"
-    return rejected(t.title, blocklist)
+    return FANTASY.unwanted(t, blocklist)
 
 
-class FantasyGenerator:
-    def __init__(self, ytmusic, *, blocklist=(), rng=None, seeds=SEEDS, song_seeds=SONG_SEEDS):
+class AlbumGenerator:
+    """Crawls the albums (and songs) each seed search finds and keeps the tracks the mode allows."""
+
+    def __init__(self, ytmusic, mode: Mode, *, blocklist=(), rng=None, seeds=None, song_seeds=None):
         self.yt = ytmusic
+        self.mode = mode
         self.rng = rng or random.Random()
         self.blocklist = [norm(b) for b in blocklist]
-        self.seeds = seeds
-        self.song_seeds = song_seeds
+        self.seeds = mode.seeds if seeds is None else seeds
+        self.song_seeds = mode.song_seeds if song_seeds is None else song_seeds
         self.log: list[str] = []
+
+    @staticmethod
+    def _matches(match: str | tuple[str, ...], text: str) -> bool:
+        """A seed's match is one substring, or several that must all appear."""
+        return all(m in text for m in ((match,) if isinstance(match, str) else match))
 
     def _albums(self, seed):
         query, match = seed
@@ -180,8 +214,10 @@ class FantasyGenerator:
         for a in results:
             artists = " ".join(x.get("name", "") for x in a.get("artists") or [])
             text = norm(f"{a.get('title', '')} {artists}")
-            if (a.get("type") == "Single" or match not in text or _JUNK_ALBUM.search(text)
-                    or _COVER_ARTIST.search(text) or _COMBAT.search(norm(a.get("title", "")))):
+            m = self.mode
+            if (a.get("type") == "Single" or not self._matches(match, text) or m.junk_album.search(text)
+                    or m.bad_artist.search(text)
+                    or (m.bad_album_title and m.bad_album_title.search(norm(a.get("title", ""))))):
                 continue
             out.append(a["browseId"])
         return out
@@ -197,10 +233,12 @@ class FantasyGenerator:
         for r in results:
             album = (r.get("album") or {}).get("name") or ""
             artist = ((r.get("artists") or [{}])[0]).get("name") or ""
+            artists = " ".join(x.get("name") or "" for x in r.get("artists") or [])
             secs = int(r.get("duration_seconds") or 0)
             text = norm(f"{r.get('title', '')} {album}")
-            if (not r.get("videoId") or match not in text or not MIN_S <= secs <= MAX_S
-                    or _JUNK_ALBUM.search(norm(album)) or _COVER_ARTIST.search(norm(artist))):
+            m = self.mode
+            if (not r.get("videoId") or not self._matches(match, text) or not m.min_s <= secs <= m.max_s
+                    or m.junk_album.search(norm(album)) or m.bad_artist.search(norm(artists))):
                 continue
             out.append(Track(r["videoId"], r.get("title") or "", artist, album, secs))
         return out
@@ -219,7 +257,7 @@ class FantasyGenerator:
         for t in album.get("tracks") or []:
             vid, title = t.get("videoId"), t.get("title") or ""
             secs = int(t.get("duration_seconds") or 0)
-            if not vid or t.get("isAvailable") is False or not MIN_S <= secs <= MAX_S:
+            if not vid or t.get("isAvailable") is False or not self.mode.min_s <= secs <= self.mode.max_s:
                 continue
             artist = ((t.get("artists") or [{}])[0]).get("name") or album_artist
             # A soundtrack track credited to someone else is a guest, almost always a singer
@@ -227,7 +265,9 @@ class FantasyGenerator:
             if not various and norm(artist) not in album_artists:
                 self.log.append(f"skip (guest artist {artist}): {title} — {name}")
                 continue
-            if _COVER_ARTIST.search(norm(artist)):
+            artists = " ".join(x.get("name") or "" for x in t.get("artists") or [])
+            if self.mode.bad_artist.search(norm(artists or artist)):
+                self.log.append(f"skip (artist {artists}): {title} — {name}")
                 continue
             out.append(Track(vid, title, artist, name, secs))
         return out
@@ -244,7 +284,7 @@ class FantasyGenerator:
         reasons: dict[str, int] = {}
         for tracks in albums:
             for t in tracks:
-                why = rejected(t.title, self.blocklist)
+                why = self.mode.rejected(t.title, self.blocklist)
                 if why is None and (t.video_id in seen_ids or t.key in seen_keys):
                     why = "duplicate or excluded"
                 if why:
@@ -254,13 +294,27 @@ class FantasyGenerator:
                 seen_ids.add(t.video_id)
                 seen_keys.add(t.key)
                 kept.append(t)
+        self.rng.shuffle(kept)
+        if self.mode.max_per_title:  # after shuffling, so which versions stay is random
+            per_title = Counter(t.tune for t in exclude)
+            capped = []
+            for t in kept:
+                per_title[t.tune] += 1
+                if per_title[t.tune] <= self.mode.max_per_title:
+                    capped.append(t)
+            reasons["same tune too often"] = len(kept) - len(capped)
+            kept = capped
         print(f"  … {len(kept)} tracks kept; skipped "
               + ", ".join(f"{n} {why}" for why, n in sorted(reasons.items())), file=sys.stderr, flush=True)
-        self.rng.shuffle(kept)
         return kept
 
     def generate(self, size: int, exclude: list[Track] = ()) -> list[Track]:
         return self.candidates(exclude)[:size]
+
+
+class FantasyGenerator(AlbumGenerator):
+    def __init__(self, ytmusic, **kw):
+        super().__init__(ytmusic, FANTASY, **kw)
 
 
 def load_tracks(path: Path) -> list[Track]:
@@ -288,7 +342,7 @@ def from_playlist(entries: list[dict]) -> list[Track]:
 
 
 def refill_plan(current: list[Track], saved: list[Track], leftovers: list[Track], removed: list[Track],
-                size: int, blocklist=()) -> tuple[list[Track], list[Track], list[Track]]:
+                size: int, blocklist=(), mode: Mode = FANTASY) -> tuple[list[Track], list[Track], list[Track]]:
     """Work out a refill: (newly removed tracks, tracks to add, leftovers still unused).
 
     Tracks that were in the playlist last time but aren't now were removed by hand, so they're
@@ -300,6 +354,6 @@ def refill_plan(current: list[Track], saved: list[Track], leftovers: list[Track]
     gone = [*removed, *newly_removed, *current]
     gone_ids, gone_keys = {t.video_id for t in gone}, {t.key for t in gone}
     usable = [t for t in leftovers
-              if t.video_id not in gone_ids and t.key not in gone_keys and not unwanted(t, blocklist)]
+              if t.video_id not in gone_ids and t.key not in gone_keys and not mode.unwanted(t, blocklist)]
     need = max(0, size - len(current))
     return newly_removed, usable[:need], usable[need:]

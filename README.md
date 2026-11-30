@@ -157,6 +157,34 @@ you removed are saved in `~/.local/share/ytm-classical/fantasy-removed.json` and
 It also removes tracks that no longer pass the filters, so tightening a filter and refilling cleans up
 an existing playlist.
 
+## Drummerless jazz mode
+
+```sh
+.venv/bin/ytm-classical jazz               # 5,000 tracks, saved as "Drummerless jazz <date>"
+.venv/bin/ytm-classical jazz --refill      # works the same way as fantasy --refill
+```
+
+Instrumental jazz with no drums or percussion and no solo piano. Any lead instrument is fine, and piano
+is fine with other instruments. YouTube Music doesn't say who plays on a track, so most of the work is
+done by the sources in `ytm_classical/jazz.py`: lineups that have no drummer by design. These include
+horn and piano duos (Oscar Peterson's Pablo duets, Ruby Braff with Dick Hyman), piano or guitar with
+bass (Bill Evans and Jim Hall, Charlie Haden's duets), Jimmy Giuffre's and Paul Bley's trios, solo guitar
+(Joe Pass, Lenny Breau, Ralph Towner), and gypsy jazz and Hot Club string bands. On top of that:
+
+- **No drums or percussion:** albums credited to a drummer or vibraphonist are left out, and so are
+  tracks whose titles mention drums, congas, vibes and the like. Some duo and trio albums do have a
+  drummer; those are listed by title in the album filter.
+- **No solo piano:** titles and albums that say "solo piano" or "alone" are left out.
+- **Instrumental only:** tracks credited to a singer, including "feat." credits that name one, are left
+  out, along with interviews and band introductions.
+- **No stock background music:** "Jazz Manouche Café" style channels and "for bakeries" albums are left
+  out.
+- **No big bands, quartets and up, or Latin and fusion,** since those almost always have a drummer.
+- **At most 3 versions of a tune** (Minor Swing, Nuages), picked at random.
+
+When something gets through anyway, add its title to `jazz-blocklist.txt`. Leftovers and removed tracks
+are kept in `~/.local/share/ytm-classical/jazz/` and `jazz-removed.json`.
+
 ## How the uniqueness check works
 
 Each search result is turned into a *work identity* (`ytm_classical/works.py`):
