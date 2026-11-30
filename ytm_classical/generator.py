@@ -3,8 +3,12 @@
 from __future__ import annotations
 
 import json
+import math
 import random
 import re
+import sys
+from collections import deque
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -17,6 +21,20 @@ _JUNK = re.compile(
     r"8d|relax\w*|sleep\w*|meditat\w*|study|yoga|spa|chill\w*|karaoke|ringtone|cover|instrumental version|"
     r"backing track|mashup)\b"
 )
+
+
+# Searched for every composer once their own forms run out (only big playlists get this far).
+# Results by other composers are dropped, so a form a composer never wrote just costs one search.
+GENERIC_FORMS = (
+    "", "symphony", "concerto", "piano concerto", "violin concerto", "cello concerto", "sonata",
+    "piano sonata", "violin sonata", "cello sonata", "string quartet", "quartet", "piano trio", "trio",
+    "quintet", "sextet", "octet", "serenade", "divertimento", "suite", "overture", "symphonic poem",
+    "ballet", "opera", "aria", "mass", "motet", "requiem", "cantata", "oratorio", "madrigal", "songs",
+    "lieder", "choral", "nocturne", "prelude", "fugue", "étude", "waltz", "mazurka", "variations",
+    "fantasia", "dances", "organ", "piano", "harpsichord", "guitar", "flute", "clarinet", "oboe", "horn",
+)
+
+SEARCH_WORKERS = 6
 
 
 _BARE_MOVEMENT = re.compile(r"^\s*(?:[ivxl]+|\d+)[.)]\s")
@@ -126,17 +144,49 @@ class Generator:
         tracks = [t for t in map(to_track, results) if t and t.work.composer == composer.name]
         return tracks
 
+    def _queries(self):
+        """Each composer's own forms first; then generic forms, for playlists too big for those."""
+        own = [(c, f) for c in self.pool for f in c.forms]
+        self.rng.shuffle(own)
+        yield from own
+        extra = [(c, f) for c in self.pool for f in GENERIC_FORMS if f not in c.forms]
+        self.rng.shuffle(extra)
+        yield from extra
+
+    def _results(self, queries, workers):
+        """Yield (composer, tracks) in query order, keeping up to `workers` searches in flight."""
+        if workers <= 1:
+            for c, f in queries:
+                yield c, self.search(c, f)
+            return
+        with ThreadPoolExecutor(workers) as pool:
+            window: deque = deque()
+            for c, f in queries:
+                window.append((c, pool.submit(self.search, c, f)))
+                if len(window) >= workers:
+                    c0, fut = window.popleft()
+                    yield c0, fut.result()
+            while window:
+                c0, fut = window.popleft()
+                yield c0, fut.result()
+
     def generate(self, size: int) -> list[Track]:
         chosen: list[Track] = []
         per_comp: dict[str, int] = {}
-        queries = [(c, f) for c in self.pool for f in c.forms]
-        self.rng.shuffle(queries)
-        for composer, form in queries:
+        # Asking for more works than the per-composer cap allows raises the cap (with headroom for
+        # composers whose catalogue runs dry).
+        cap = self.per_composer
+        if cap * len(self.pool) < size:
+            cap = math.ceil(2 * size / len(self.pool))
+        big = size > 100
+        queries = (q for q in self._queries() if per_comp.get(q[0].name, 0) < cap)
+        for n, (composer, candidates) in enumerate(self._results(queries, SEARCH_WORKERS if big else 1), 1):
             if len(chosen) >= size:
                 break
-            if per_comp.get(composer.name, 0) >= self.per_composer:
+            if big and n % 100 == 0:
+                print(f"  … {n} searches, {len(chosen)}/{size} works", file=sys.stderr, flush=True)
+            if per_comp.get(composer.name, 0) >= cap:
                 continue
-            candidates = self.search(composer, form)
             # Group the results into works; each group is many performances / movements of one piece.
             groups: list[list[Track]] = []
             for t in candidates:
@@ -148,7 +198,7 @@ class Generator:
                     groups.append([t])
             self.rng.shuffle(groups)
             for g in groups:
-                if per_comp.get(composer.name, 0) >= self.per_composer or len(chosen) >= size:
+                if per_comp.get(composer.name, 0) >= cap or len(chosen) >= size:
                     break
                 if any(same_work(g[0].work, c.work) for c in chosen):
                     continue

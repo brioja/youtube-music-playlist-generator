@@ -63,15 +63,22 @@ or recent history.
 
 | Option | Default | |
 |---|---|---|
-| `-n`, `--size` | 30 | number of works |
+| `-n`, `--size` | 30 | number of works, up to 5,000 (YouTube's playlist limit) |
 | `--era` | all | `early`, `baroque`, `classical`, `romantic`, `modern`, `contemporary` (repeatable) |
 | `--composer` | all | name fragment, accents optional (repeatable) |
-| `--per-composer` | 2 | maximum number of works by one composer |
+| `--per-composer` | 2 | maximum number of works by one composer (raised automatically when `-n` needs more) |
 | `--max-minutes` | 20 | skip longer tracks (0 = no limit) |
 | `--exclude`, `--blocklist` | `blocklist.txt` | titles never to include, whoever performs them |
 | `--no-history`, `--reset-history` | | ignore or forget earlier suggestions (`~/.local/share/ytm-classical/history.json`) |
 | `--seed` | random | repeatable output |
 | `-v` | | show how many performances/movements were collapsed into each pick |
+
+### Big playlists
+
+`-n 5000` fills a playlist to YouTube's limit, which takes about 4 minutes. Once the composers' own
+forms run out, the tool also searches each composer with generic forms (symphony, mass, nocturne, ...).
+It runs 6 searches in parallel and adds the tracks in batches of 100. Pass `--no-history` if your normal
+runs should still be able to pick these works.
 
 ## How the uniqueness check works
 
