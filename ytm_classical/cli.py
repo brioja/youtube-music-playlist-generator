@@ -1,9 +1,10 @@
-"""Command line: generate a classical playlist and (optionally) create it on YouTube Music."""
+"""Command line: generate a classical playlist and save it to your YouTube Music library."""
 
 from __future__ import annotations
 
 import argparse
 import datetime as dt
+import json
 import os
 import random
 import sys
@@ -15,7 +16,142 @@ from .composers import ERAS
 from .generator import Generator, History, to_track
 
 DATA_DIR = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share")) / "ytm-classical"
-DEFAULT_BLOCKLIST = Path(__file__).resolve().parent.parent / "blocklist.txt"
+PROJECT_DIR = Path(__file__).resolve().parent.parent
+DEFAULT_BLOCKLIST = PROJECT_DIR / "blocklist.txt"
+AUTH_CANDIDATES = [DATA_DIR / "browser.json", DATA_DIR / "oauth.json",
+                   PROJECT_DIR / "browser.json", PROJECT_DIR / "oauth.json"]
+
+
+CLIENT_FILE = DATA_DIR / "client.json"  # OAuth client id/secret saved by `ytm-classical login`
+
+
+def _default_auth() -> Path | None:
+    return next((c for c in AUTH_CANDIDATES if c.exists()), None)
+
+
+def _client_credentials() -> tuple[str, str] | None:
+    """OAuth client id/secret from the environment, else from `ytm-classical login`'s saved file."""
+    cid, secret = os.environ.get("YTM_CLIENT_ID"), os.environ.get("YTM_CLIENT_SECRET")
+    if cid and secret:
+        return cid, secret
+    if CLIENT_FILE.exists():
+        d = json.loads(CLIENT_FILE.read_text())
+        return d["client_id"], d["client_secret"]
+    return None
+
+
+def _read_client_secrets(path: Path) -> tuple[str, str]:
+    """client_id/secret from a Google Cloud 'Download JSON' file ({"installed": {...}} or similar)."""
+    d = json.loads(path.read_text())
+    inner = next((v for v in d.values() if isinstance(v, dict) and "client_id" in v), d)
+    return inner["client_id"], inner["client_secret"]
+
+
+def _write_private(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.touch(mode=0o600, exist_ok=True)
+    path.chmod(0o600)
+    path.write_text(text)
+
+
+# (user data dir, browser_cookie3 loader): the loader picks the right keyring entry for decryption.
+CHROME_DIRS = [(Path.home() / "snap/chromium/common/chromium", "chromium"),
+               (Path.home() / ".config/chromium", "chromium"),
+               (Path.home() / ".config/google-chrome", "chrome")]
+
+
+def _chrome_cookie_files(profile: str | None):
+    """(cookie file, loader) for each profile, most recently used first."""
+    found = []
+    for base, loader in CHROME_DIRS:
+        dirs = [base / profile] if profile else [base / "Default", *base.glob("Profile *")]
+        for d in dirs:
+            for f in (d / "Network/Cookies", d / "Cookies"):  # Chrome 96+ moved it under Network/
+                if f.exists():
+                    found.append((f, loader))
+                    break
+    return sorted(found, key=lambda fl: fl[0].stat().st_mtime, reverse=True)
+
+
+def _account_name(auth: Path) -> str | None:
+    try:
+        return YTMusic(str(auth)).get_account_info().get("accountName")
+    except Exception:
+        return None
+
+
+def browser_login(profile: str | None) -> int:
+    """Write browser.json from the YouTube cookies of a logged-in Chrome/Chromium profile (no DevTools)."""
+    import browser_cookie3
+    from ytmusicapi.helpers import initialize_headers
+    for cookie_file, loader in _chrome_cookie_files(profile):
+        try:
+            jar = getattr(browser_cookie3, loader)(cookie_file=str(cookie_file), domain_name="youtube.com")
+        except Exception as e:
+            print(f"warning: couldn't read {cookie_file}: {e}", file=sys.stderr)
+            continue
+        cookies = {c.name: c.value for c in jar if c.domain.endswith("youtube.com")}
+        if "__Secure-3PAPISID" not in cookies:
+            continue  # this profile isn't logged in to YouTube
+        headers = dict(initialize_headers())
+        headers.update({
+            "cookie": "; ".join(f"{k}={v}" for k, v in cookies.items()),
+            "x-goog-authuser": "0",  # first Google account signed in to that profile
+            "authorization": "SAPISIDHASH 0",  # placeholder: ytmusicapi recomputes it per request
+        })
+        _write_private(AUTH_CANDIDATES[0], json.dumps(headers, indent=2))
+        name = _account_name(AUTH_CANDIDATES[0])
+        if name is None:
+            AUTH_CANDIDATES[0].unlink()
+            print(f"warning: {cookie_file.parent} has YouTube cookies but YouTube doesn't accept them "
+                  "(logged out or expired); skipping it", file=sys.stderr)
+            continue
+        print(f"Logged in as {name!r}, copied from {cookie_file.parent}. Saved to {AUTH_CANDIDATES[0]}")
+        print("If that's the wrong account, pass --profile. If saving stops working later "
+              "(e.g. you logged out of YouTube), run this again.")
+        return 0
+    print("No Chrome/Chromium profile is logged in to YouTube. Log in at https://music.youtube.com, "
+          "then run `ytm-classical login --browser` again.", file=sys.stderr)
+    return 1
+
+
+def login(argv) -> int:
+    p = argparse.ArgumentParser(prog="ytm-classical login", description="Log in to YouTube Music.")
+    p.add_argument("--browser", action="store_true",
+                   help="copy your login from Chrome/Chromium, where you're logged in to music.youtube.com "
+                        "(works today; Google currently rejects OAuth tokens, see README)")
+    p.add_argument("--profile", help="Chrome profile directory name, e.g. 'Profile 3' (default: first logged in)")
+    p.add_argument("client_secrets", nargs="?", type=Path,
+                   help="OAuth: the JSON file from Google Cloud > Clients > Download JSON "
+                        "(default: newest ~/Downloads/client_secret_*.json, else the saved client)")
+    a = p.parse_args(argv)
+    if a.browser:
+        return browser_login(a.profile)
+
+    path = a.client_secrets
+    if path is None:
+        found = sorted((Path.home() / "Downloads").glob("client_secret_*.json"), key=lambda f: f.stat().st_mtime)
+        path = found[-1] if found else None
+    if path is not None:
+        cid, secret = _read_client_secrets(path)
+        _write_private(CLIENT_FILE, json.dumps({"client_id": cid, "client_secret": secret}, indent=2))
+        print(f"Saved OAuth client from {path} to {CLIENT_FILE}")
+    creds = _client_credentials()
+    if creds is None:
+        p.error("no OAuth client found. Download its JSON from Google Cloud (Google Auth Platform > Clients) "
+                "and pass the file, e.g. `ytm-classical login ~/Downloads/client_secret_....json`")
+
+    from ytmusicapi import setup_oauth
+    token = AUTH_CANDIDATES[1]  # DATA_DIR/oauth.json
+    token.parent.mkdir(parents=True, exist_ok=True)
+    print("Opening Google's device sign-in page. Approve access there, then come back and press Enter.")
+    old = os.umask(0o077)  # token file readable only by you
+    try:
+        setup_oauth(*creds, filepath=str(token), open_browser=True)
+    finally:
+        os.umask(old)
+    print(f"Logged in. Token saved to {token}; `ytm-classical` will now save playlists to your library.")
+    return 0
 
 
 def _read_blocklist(path: Path) -> list[str]:
@@ -39,24 +175,34 @@ def _listened_works(yt: YTMusic):
 def _client(auth: Path | None) -> YTMusic:
     if auth is None:
         return YTMusic()  # anonymous: search only
-    cid, secret = os.environ.get("YTM_CLIENT_ID"), os.environ.get("YTM_CLIENT_SECRET")
-    if cid and secret:  # oauth.json from `ytmusicapi oauth`
+    if "refresh_token" in auth.read_text():  # oauth.json from `ytm-classical login`
+        creds = _client_credentials()
+        if creds is None:
+            sys.exit(f"error: {auth} is an OAuth token but no OAuth client is saved; run `ytm-classical login`")
         from ytmusicapi import OAuthCredentials
-        return YTMusic(str(auth), oauth_credentials=OAuthCredentials(client_id=cid, client_secret=secret))
+        return YTMusic(str(auth), oauth_credentials=OAuthCredentials(client_id=creds[0], client_secret=creds[1]))
     return YTMusic(str(auth))  # browser.json from `ytmusicapi browser`
 
 
 def main(argv=None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["login"]:
+        return login(argv[1:])
     p = argparse.ArgumentParser(prog="ytm-classical", description=__doc__)
-    p.add_argument("-n", "--size", type=int, default=25, help="number of works (default 25)")
+    p.add_argument("-n", "--size", type=int, default=30, help="number of works (default 30)")
     p.add_argument("--era", action="append", choices=ERAS, help="limit to an era (repeatable)")
     p.add_argument("--composer", action="append", help="limit to composers matching this name (repeatable)")
     p.add_argument("--per-composer", type=int, default=2, help="max works per composer (default 2)")
     p.add_argument("--max-minutes", type=int, default=20, help="skip tracks longer than this (0 = no limit)")
     p.add_argument("--exclude", action="append", default=[], help="title words to never include (repeatable)")
     p.add_argument("--blocklist", type=Path, default=DEFAULT_BLOCKLIST, help="file of titles to never include")
-    p.add_argument("--auth", type=Path, help="ytmusicapi auth file (browser.json or oauth.json); needed to create playlists")
-    p.add_argument("--create", action="store_true", help="create the playlist in your YouTube Music account")
+    p.add_argument("--auth", type=Path,
+                   help=f"ytmusicapi auth file (browser.json or oauth.json); default: first found of "
+                        f"{', '.join(str(c) for c in AUTH_CANDIDATES)}")
+    p.add_argument("--create", action="store_true", default=True,
+                   help="save the playlist to your YouTube Music library (the default)")
+    p.add_argument("--no-create", dest="create", action="store_false",
+                   help="don't save; just print an anonymous listen link (no login needed)")
     p.add_argument("--title", help="playlist title (default: 'Classical discoveries <date>')")
     p.add_argument("--public", action="store_true", help="make the created playlist public (default private)")
     p.add_argument("--skip-listened", action="store_true",
@@ -67,8 +213,11 @@ def main(argv=None) -> int:
     p.add_argument("-v", "--verbose", action="store_true", help="show dedup decisions")
     a = p.parse_args(argv)
 
+    if a.auth is None and (a.create or a.skip_listened):
+        a.auth = _default_auth()
     if (a.create or a.skip_listened) and not a.auth:
-        p.error("--create and --skip-listened need --auth (see README: 'ytmusicapi browser')")
+        p.error("saving to your library needs a login: run `ytm-classical login --browser` once "
+                "(see README), or pass --no-create for an anonymous listen link.")
     yt = _client(a.auth)
 
     hist_path = DATA_DIR / "history.json"
@@ -107,7 +256,6 @@ def main(argv=None) -> int:
     else:
         # Anonymous playlist, no login needed (YouTube caps these at 50 videos).
         print(f"\nListen now: https://www.youtube.com/watch_videos?video_ids={','.join(ids[:50])}")
-        print("Add --auth browser.json --create to save it to your YouTube Music library.")
 
     if history is not None:
         for t in tracks:

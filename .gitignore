@@ -3,3 +3,7 @@ __pycache__/
 *.egg-info/
 browser.json
 oauth.json
+# Personal Claude Code settings and Google OAuth client downloads (secrets)
+.claude/settings.local.json
+client.json
+client_secret_*.json

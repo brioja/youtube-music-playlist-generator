@@ -28,32 +28,42 @@ python3 -m venv .venv
 Without logging in, it prints the list and a "Listen now" link (an anonymous YouTube playlist, up to 50 tracks):
 
 ```bash
-.venv/bin/ytm-classical                          # 25 works, any era
+.venv/bin/ytm-classical                          # 30 works, any era, saved to your library
 .venv/bin/ytm-classical -n 40 --era baroque --era early
 .venv/bin/ytm-classical --composer janacek --composer bartok --per-composer 5
 .venv/bin/ytm-classical --exclude "canon in d" --exclude "fur elise"
 ```
 
-To save the playlist to your YouTube Music library, set up auth once. Then pass `--auth` and `--create`:
+Playlists are saved to your YouTube Music library by default, so log in once. Use `--no-create` to skip saving
+and get an anonymous listen link instead.
+
+Log in by copying your session from Chrome or Chromium, where you are already logged in to
+[music.youtube.com](https://music.youtube.com):
 
 ```bash
-# Option A: browser headers (simplest). Follow the prompt: open music.youtube.com logged in,
-# copy a POST request's headers from DevTools > Network, and paste them in.
-.venv/bin/ytmusicapi browser --file browser.json
-.venv/bin/ytm-classical --auth browser.json --create
-
-# Option B: OAuth with your own Google Cloud "TVs and Limited Input devices" client
-export YTM_CLIENT_ID=... YTM_CLIENT_SECRET=...
-.venv/bin/ytmusicapi oauth --file oauth.json --client-id "$YTM_CLIENT_ID" --client-secret "$YTM_CLIENT_SECRET"
-.venv/bin/ytm-classical --auth oauth.json --create
+.venv/bin/ytm-classical login --browser            # most recently used profile that's logged in to YouTube
+.venv/bin/ytm-classical login --browser --profile "Profile 2"
 ```
+
+It reads the YouTube cookies straight from the browser's cookie store (snap Chromium, Chromium or Google Chrome),
+prints the account it found, and saves them to `~/.local/share/ytm-classical/browser.json` (mode 600). Run it
+again if saving stops working, for example after you log out of YouTube in that browser.
+
+### OAuth (currently rejected by Google)
+
+`ytm-classical login` with no `--browser` runs Google's OAuth device flow with your own Google Cloud OAuth client
+("TVs and Limited Input devices", YouTube Data API v3 enabled, your account added as a test user; pass the client's
+downloaded JSON or leave it as the newest `~/Downloads/client_secret_*.json`). It saves `client.json` and `oauth.json`
+in `~/.local/share/ytm-classical/`. As of 2026-11-30 YouTube Music answers every OAuth-authenticated call with
+`HTTP 400: Request contains an invalid argument` ([ytmusicapi#813](https://github.com/sigma67/ytmusicapi/issues/813)),
+so it is kept only for when that is fixed. `browser.json` takes precedence when both exist.
 
 Once logged in, `--skip-listened` also leaves out works that are already in your liked songs, library,
 or recent history.
 
 | Option | Default | |
 |---|---|---|
-| `-n`, `--size` | 25 | number of works |
+| `-n`, `--size` | 30 | number of works |
 | `--era` | all | `early`, `baroque`, `classical`, `romantic`, `modern`, `contemporary` (repeatable) |
 | `--composer` | all | name fragment, accents optional (repeatable) |
 | `--per-composer` | 2 | maximum number of works by one composer |
