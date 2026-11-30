@@ -1,0 +1,19 @@
+[project]
+name = "ytm-classical"
+version = "0.1.0"
+description = "Classical-music discovery playlists for YouTube Music, one performance per work"
+requires-python = ">=3.10"
+dependencies = ["ytmusicapi>=1.8"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+ytm-classical = "ytm_classical.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["ytm_classical"]

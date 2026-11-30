@@ -1,0 +1,120 @@
+"""Command line: generate a classical playlist and (optionally) create it on YouTube Music."""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import os
+import random
+import sys
+from pathlib import Path
+
+from ytmusicapi import YTMusic
+
+from .composers import ERAS
+from .generator import Generator, History, to_track
+
+DATA_DIR = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share")) / "ytm-classical"
+DEFAULT_BLOCKLIST = Path(__file__).resolve().parent.parent / "blocklist.txt"
+
+
+def _read_blocklist(path: Path) -> list[str]:
+    if not path.exists():
+        return []
+    return [ln.strip() for ln in path.read_text().splitlines() if ln.strip() and not ln.startswith("#")]
+
+
+def _listened_works(yt: YTMusic):
+    """Works in the user's liked songs, library and recent history (needs auth)."""
+    results = []
+    for fetch in (lambda: yt.get_history(), lambda: yt.get_liked_songs(limit=1000)["tracks"],
+                  lambda: yt.get_library_songs(limit=1000)):
+        try:
+            results.extend(fetch())
+        except Exception as e:  # one source failing shouldn't stop the run
+            print(f"warning: couldn't read part of your library: {e}", file=sys.stderr)
+    return [t.work for t in (to_track(r) for r in results) if t]
+
+
+def _client(auth: Path | None) -> YTMusic:
+    if auth is None:
+        return YTMusic()  # anonymous: search only
+    cid, secret = os.environ.get("YTM_CLIENT_ID"), os.environ.get("YTM_CLIENT_SECRET")
+    if cid and secret:  # oauth.json from `ytmusicapi oauth`
+        from ytmusicapi import OAuthCredentials
+        return YTMusic(str(auth), oauth_credentials=OAuthCredentials(client_id=cid, client_secret=secret))
+    return YTMusic(str(auth))  # browser.json from `ytmusicapi browser`
+
+
+def main(argv=None) -> int:
+    p = argparse.ArgumentParser(prog="ytm-classical", description=__doc__)
+    p.add_argument("-n", "--size", type=int, default=25, help="number of works (default 25)")
+    p.add_argument("--era", action="append", choices=ERAS, help="limit to an era (repeatable)")
+    p.add_argument("--composer", action="append", help="limit to composers matching this name (repeatable)")
+    p.add_argument("--per-composer", type=int, default=2, help="max works per composer (default 2)")
+    p.add_argument("--max-minutes", type=int, default=20, help="skip tracks longer than this (0 = no limit)")
+    p.add_argument("--exclude", action="append", default=[], help="title words to never include (repeatable)")
+    p.add_argument("--blocklist", type=Path, default=DEFAULT_BLOCKLIST, help="file of titles to never include")
+    p.add_argument("--auth", type=Path, help="ytmusicapi auth file (browser.json or oauth.json); needed to create playlists")
+    p.add_argument("--create", action="store_true", help="create the playlist in your YouTube Music account")
+    p.add_argument("--title", help="playlist title (default: 'Classical discoveries <date>')")
+    p.add_argument("--public", action="store_true", help="make the created playlist public (default private)")
+    p.add_argument("--skip-listened", action="store_true",
+                   help="leave out works already in your library, likes or history (needs --auth)")
+    p.add_argument("--no-history", action="store_true", help="don't skip or record previously suggested works")
+    p.add_argument("--reset-history", action="store_true", help="forget previously suggested works")
+    p.add_argument("--seed", type=int, help="random seed, for repeatable output")
+    p.add_argument("-v", "--verbose", action="store_true", help="show dedup decisions")
+    a = p.parse_args(argv)
+
+    if (a.create or a.skip_listened) and not a.auth:
+        p.error("--create and --skip-listened need --auth (see README: 'ytmusicapi browser')")
+    yt = _client(a.auth)
+
+    hist_path = DATA_DIR / "history.json"
+    if a.reset_history and hist_path.exists():
+        hist_path.unlink()
+    history = None if a.no_history else History(hist_path)
+
+    gen = Generator(
+        yt, eras=a.era, composers=a.composer, per_composer=a.per_composer,
+        blocklist=[*_read_blocklist(a.blocklist), *a.exclude],
+        exclude=_listened_works(yt) if a.skip_listened else [],
+        history=history, max_minutes=a.max_minutes, rng=random.Random(a.seed),
+    )
+    tracks = gen.generate(a.size)
+    if a.verbose:
+        for line in gen.log:
+            print(f"  · {line}", file=sys.stderr)
+    if not tracks:
+        print("No new works found. Try other eras/composers, or --reset-history.", file=sys.stderr)
+        return 1
+
+    width = len(str(len(tracks)))
+    for i, t in enumerate(tracks, 1):
+        mins, secs = divmod(t.duration_s, 60)
+        print(f"{i:>{width}}. {t.work.composer} — {t.title}  ({t.performers}, {mins}:{secs:02d})")
+
+    ids = [t.video_id for t in tracks]
+    if a.create:
+        title = a.title or f"Classical discoveries {dt.date.today():%Y-%m-%d}"
+        desc = "Generated by ytm-classical: one performance per work, no repeats."
+        pid = yt.create_playlist(title, desc, privacy_status="PUBLIC" if a.public else "PRIVATE", video_ids=ids)
+        if not isinstance(pid, str):
+            print(f"Playlist creation failed: {pid}", file=sys.stderr)
+            return 1
+        print(f"\nCreated: https://music.youtube.com/playlist?list={pid}")
+    else:
+        # Anonymous playlist, no login needed (YouTube caps these at 50 videos).
+        print(f"\nListen now: https://www.youtube.com/watch_videos?video_ids={','.join(ids[:50])}")
+        print("Add --auth browser.json --create to save it to your YouTube Music library.")
+
+    if history is not None:
+        for t in tracks:
+            history.add(t.work)
+        history.save()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
