@@ -83,6 +83,13 @@ forms run out, the tool also searches each composer with generic forms (symphony
 It runs 6 searches in parallel and adds the tracks in batches of 100. Pass `--no-history` if your normal
 runs should still be able to pick these works.
 
+### Composers
+
+About 90 composers are hand-picked in `ytm_classical/composers.py`, each with a few forms to search
+for. Another 130 come from [Open Opus](https://openopus.org), a free classical-music database, and are
+stored in `ytm_classical/openopus.json`. They're searched by up to 10 of their orchestral and chamber
+works, with popular ones first. Refresh the list with `.venv/bin/python scripts/import_openopus.py`.
+
 ### Instrumental only, little solo piano
 
 ```sh

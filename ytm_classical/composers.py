@@ -4,7 +4,9 @@ Each entry: canonical name, era, extra name spellings, and forms worth searching
 Famous names sit next to less-played ones on purpose: the point is discovery.
 """
 
+import json
 from dataclasses import dataclass, field
+from pathlib import Path
 
 
 @dataclass(frozen=True)
@@ -15,6 +17,9 @@ class Composer:
     aliases: tuple[str, ...] = field(default_factory=tuple)
     # Surname alone is ambiguous (Bach, Strauss, Schumann, Scarlatti...), so don't match "X:" title prefixes on it.
     ambiguous_surname: bool = False
+    # Curated composers are also searched with the generic forms (symphony, quartet, ...); imported ones
+    # only by their own works, which keeps a 5,000-track search to a few thousand queries.
+    generic: bool = True
 
     @property
     def surname(self) -> str:
@@ -25,7 +30,7 @@ def _c(name, era, forms, aliases=(), ambiguous=False):
     return Composer(name, era, tuple(forms), tuple(aliases), ambiguous)
 
 
-COMPOSERS: tuple[Composer, ...] = (
+CURATED: tuple[Composer, ...] = (
     # Medieval / Renaissance
     _c("Hildegard von Bingen", "early", ["antiphon", "sequence"], ["Hildegard of Bingen"]),
     _c("Josquin des Prez", "early", ["mass", "motet"], ["Josquin Desprez"]),
@@ -129,5 +134,26 @@ COMPOSERS: tuple[Composer, ...] = (
     _c("Valentin Silvestrov", "contemporary", ["bagatelle", "symphony"]),
     _c("Caroline Shaw", "contemporary", ["partita for 8 voices", "entr'acte"]),
 )
+
+
+
+def _imported() -> tuple[Composer, ...]:
+    """Extra composers from Open Opus (scripts/import_openopus.py), searched by their own works."""
+    path = Path(__file__).with_name("openopus.json")
+    if not path.exists():
+        return ()
+    return tuple(Composer(d["name"], d["era"], tuple(d["forms"]), tuple(d["aliases"]), generic=False)
+                 for d in json.loads(path.read_text(encoding="utf-8")))
+
+
+def _mark_shared_surnames(composers: tuple[Composer, ...]) -> tuple[Composer, ...]:
+    """A surname two composers share (Bach, Scarlatti, Strauss, Marcello) can't identify either."""
+    from collections import Counter
+    count = Counter(c.surname.lower() for c in composers)
+    return tuple(c if c.ambiguous_surname or count[c.surname.lower()] < 2 else
+                 Composer(c.name, c.era, c.forms, c.aliases, True, c.generic) for c in composers)
+
+
+COMPOSERS: tuple[Composer, ...] = _mark_shared_surnames(CURATED + _imported())
 
 ERAS = ("early", "baroque", "classical", "romantic", "modern", "contemporary")

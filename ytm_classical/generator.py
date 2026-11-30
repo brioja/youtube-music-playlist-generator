@@ -193,6 +193,7 @@ class Generator:
             pool = [c for c in pool if not c.forms or not all(vocal_text(f) for f in c.forms)] or pool
         self.pool = pool
         self.search_limit = 20
+        self._known_works = {c.name: tuple(norm(f) for f in c.forms if len(f) >= 4) for c in pool if not c.generic}
         self.per_composer = per_composer
         self.blocklist = [title_stem(b) for b in blocklist]
         self.exclude = list(exclude)
@@ -216,7 +217,11 @@ class Generator:
             return "too long"
         if t.duration_s < self.min_s:  # a fragment of a bigger work, or a jingle
             return "too short"
-        return self._unwanted(f"{t.title} {t.album}")
+        # An imported composer's works are all orchestral or chamber (per Open Opus), so naming one is
+        # evidence enough: "Amériques" has no instrument word in it.
+        known = norm(t.title)
+        evidence = not any(f in known for f in self._known_works.get(t.work.composer, ()))
+        return self._unwanted(f"{t.title} {t.album}", evidence)
 
     def _unwanted(self, text: str, evidence=True) -> str | None:
         if self.instrumental and vocal_text(text):
@@ -249,7 +254,8 @@ class Generator:
         own = [(c, f) for c in self.pool for f in c.forms if self._form_ok(f)]
         self.rng.shuffle(own)
         yield from own
-        extra = [(c, f) for c in self.pool for f in GENERIC_FORMS if f not in c.forms and self._form_ok(f)]
+        extra = [(c, f) for c in self.pool if c.generic for f in GENERIC_FORMS
+                 if f not in c.forms and self._form_ok(f)]
         self.rng.shuffle(extra)
         yield from extra
 

@@ -92,3 +92,15 @@ def test_min_minutes_skips_fragments():
     gen = Generator(FakeYT(), min_minutes=2)
     short = Track("v", "Gigue", ["Bach"], "Suites", 90, work_id("Johann Sebastian Bach", "Gigue"))
     assert gen._blocked(short) == "too short"
+
+
+def test_imported_composers_search_only_their_own_works():
+    gen = Generator(FakeYT(), composers=["Glazunov"])
+    composer = gen.pool[0]
+    assert not composer.generic
+    assert {f for _, f in gen._queries()} == set(composer.forms)
+
+
+def test_ensemble_named_after_a_composer_is_not_the_composer():
+    from ytm_classical.works import find_composer
+    assert find_composer("Quartet in G", ["Alban Berg Quartett", "Joseph Haydn"]).name == "Joseph Haydn"

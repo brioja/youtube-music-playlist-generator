@@ -1,0 +1,2176 @@
+[
+ {
+  "name": "Orlando Gibbons",
+  "era": "early",
+  "forms": [
+   "2 Fantasias a4",
+   "Fantasia",
+   "Fantasia a2",
+   "Fantasia a3",
+   "Fantasia a6",
+   "Fantasia no. 1 for Great Double Bass",
+   "Galliard a3",
+   "Galliard a6",
+   "Go from my window: Variations a6",
+   "Pavan a6"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Clément Janequin",
+  "era": "early",
+  "forms": [
+   "La Battaglia",
+   "Nous bergiers"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Orlande de Lassus",
+  "era": "early",
+  "forms": [
+   "Canon in two voices no. 1",
+   "Canon in two voices no. 6",
+   "Die kalte Nacht",
+   "Fantasia no. 1",
+   "Fantasia no. 2",
+   "Fantasia no. 3",
+   "Madonna mia cara"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Michael Praetorius",
+  "era": "early",
+  "forms": [
+   "Terpsichore Dances",
+   "2 Courantes",
+   "3 Bransels doubles",
+   "A solis ortus cardine",
+   "Ballet",
+   "Ballet and Double Branle",
+   "Ballet anglois",
+   "Ballet de Grenouille",
+   "Ballet de Monsieur Nemours",
+   "Ballet des Amazones"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Jan Pieterszoon Sweelinck",
+  "era": "early",
+  "forms": [
+   "Psalm 5",
+   "Psalm 23 for lute"
+  ],
+  "aliases": [
+   "Jan Sweelinck"
+  ]
+ },
+ {
+  "name": "John Taverner",
+  "era": "early",
+  "forms": [
+   "In Nomine",
+   "Quemadmodum"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Tomaso Albinoni",
+  "era": "baroque",
+  "forms": [
+   "Concerto a cinque for Oboe",
+   "Adagio",
+   "12 Balletti à tre",
+   "12 Concerti a cinque for Solo Violin",
+   "Adagio in G minor",
+   "Concerto a 5 in D minor",
+   "Concerto a cinque",
+   "Concerto a cinque for 2 Oboes",
+   "Concerto a cinque for 2 Solo Violins",
+   "Concerto a cinque for 2 Violins"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Heinrich Franz von Biber",
+  "era": "baroque",
+  "forms": [
+   "Battalia in D major",
+   "16 Rosenkranz-Sonaten",
+   "Fidicinium Sacro-Profanum",
+   "Sonates du Rosaire",
+   "12 Trumpet Duets",
+   "Arien a4",
+   "Balletae à 4 Violette",
+   "Balleti in B minor",
+   "Balleti in G minor",
+   "Balletti Lamentabili a4"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Marc-Antoine Charpentier",
+  "era": "baroque",
+  "forms": [
+   "Musique de théâtre pour 'Andromède'",
+   "Musique de théâtre pour 'Circé'",
+   "3 Noëls",
+   "7 Noëls sur les instruments",
+   "Antienne",
+   "Antienne pour les violons",
+   "Après Confitebor",
+   "Bruit de trompettes",
+   "Caprice por trois violons",
+   "Concert pour quatre parties des violes"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Girolamo Frescobaldi",
+  "era": "baroque",
+  "forms": [
+   "3 Canzonas",
+   "Aria de Baletto",
+   "Canzona",
+   "Canzona a due cori",
+   "Canzona per Basso Solo",
+   "Canzona prima",
+   "Canzona Seconda",
+   "Canzon Decima detta la Paulini",
+   "Canzone sopra Romanesca",
+   "Canzoni"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Jean-Baptiste Lully",
+  "era": "baroque",
+  "forms": [
+   "55 Pieces for Orchestra",
+   "Gavotte",
+   "Gavotte en rondeau",
+   "Marche Militaire",
+   "Passacaglia",
+   "Pièces de symphonie",
+   "Trios pour le coucher du Roi"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Benedetto Marcello",
+  "era": "baroque",
+  "forms": [
+   "Cello Sonata",
+   "Cello Sonata in A minor",
+   "Cello Sonata in C major",
+   "Cello Sonata in E minor",
+   "Cello Sonata in F major",
+   "Cello Sonata in G major",
+   "Cello Sonata in G minor",
+   "Oboe Concerto in C minor",
+   "Oboe Concerto in D minor",
+   "Recorder Sonata in A minor"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Alessandro Marcello",
+  "era": "baroque",
+  "forms": [
+   "Oboe Concerto in D minor",
+   "Adagio from Oboe Concerto in C minor",
+   "Concerto for 2 Oboes",
+   "Concerto for 2 Oboes in B flat major",
+   "Concerto for 2 Oboes in E minor",
+   "Concerto for 2 Oboes no. 2 in E major",
+   "Concerto for 2 Oboes no. 3 in B minor",
+   "Concerto for 2 Oboes no. 5 in B flat major",
+   "Concerto for 2 Oboes no. 6 in G major",
+   "Concerto for 7 Recorders and Strings in G major"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Johann Pachelbel",
+  "era": "baroque",
+  "forms": [
+   "Canon and Gigue in D major",
+   "Aria con variazioni in A major",
+   "Musicalische Ergötzungm",
+   "Partie á 4 in G major",
+   "Partie á 4",
+   "Partie á 5",
+   "Suite for Fute in F sharp minor"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Alessandro Scarlatti",
+  "era": "baroque",
+  "forms": [
+   "5 Concerti Sacri",
+   "6 Concerti grossi",
+   "Flute Concerto in D",
+   "Flute Sonata in G",
+   "Flute Suite in F",
+   "Flute Suite in G",
+   "Keyboard Sonata in E",
+   "Sinfonie di concerto grosso no. 1 in F major",
+   "Sinfonie di concerto grosso no. 2 in D major",
+   "Sinfonie di concerto grosso no. 3 in D minor"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Giuseppe Tartini",
+  "era": "baroque",
+  "forms": [
+   "Violin Sonata in G minor",
+   "12 Violin Concertos",
+   "25 piccole sonate per violino e violoncello e per violino solo",
+   "38 Variations on a Gavotte by Corelli",
+   "50 Variations on a Theme of Corelli",
+   "Cello Concerto in A",
+   "Cello Concerto in D",
+   "Concerto grosso in C major",
+   "Flute Concertino in F",
+   "Fugue in A major"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Johann Christian Bach",
+  "era": "classical",
+  "forms": [
+   "Harpsichord Concerto in B flat major",
+   "Harpsichord Concerto in C major",
+   "Harpsichord Concerto in D major",
+   "Harpsichord Concerto in G major",
+   "Symphony for Double Orchestra in E major",
+   "Symphony in D major",
+   "Bassoon Concerto in B flat major",
+   "Bassoon Concerto in E flat major",
+   "Concerto for Oboe",
+   "Duet no. 1 for Flute and Viola da Gamba"
+  ],
+  "aliases": [
+   "Johann Bach"
+  ]
+ },
+ {
+  "name": "Karl Ditters von Dittersdorf",
+  "era": "classical",
+  "forms": [
+   "Double Bass Concerto in E flat major",
+   "Andante",
+   "Andantino for oboe and strings",
+   "Double Bass Concerto no. 2 in D major",
+   "German Dance",
+   "Harp Concerto",
+   "Sinfonia concertante in D major",
+   "Sinfonia in A",
+   "Sinfonia in A minor",
+   "Sinfonia in D"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Christoph Willibald von Gluck",
+  "era": "classical",
+  "forms": [
+   "Ballettmusik",
+   "Sinfonia in G",
+   "Symphony concertante in D major",
+   "Symphony in A major",
+   "Symphony in D major",
+   "Symphony in F major",
+   "Symphony in G major"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Antonio Salieri",
+  "era": "classical",
+  "forms": [
+   "Variations on \"La folia di Spagna\"",
+   "Armonia per un tempio della notte",
+   "Cassazione in C",
+   "Concertino da camera",
+   "Concerto for Flute and Oboe",
+   "Concerto in D for Violin",
+   "Die Hussiten vor Naumburg",
+   "Divertimento",
+   "Imperial Fanfare",
+   "La fuga"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Carl Stamitz",
+  "era": "classical",
+  "forms": [
+   "Cello Concerto no. 1 in G",
+   "Cello Concerto no. 2 in A",
+   "Cello Concerto no. 3 in C",
+   "Clarinet Concerto no. 1 in F",
+   "Clarinet Concerto no. 3 in B flat major",
+   "Clarinet Concerto no. 7 in E flat major",
+   "Clarinet Concerto no. 8 in B flat major",
+   "Clarinet Concerto no. 10 in B flat major",
+   "Clarinet Concerto no. 11 in E flat major",
+   "Clarinet Quartet in E flat major"
+  ],
+  "aliases": [
+   "Karl Stamitz"
+  ]
+ },
+ {
+  "name": "Vincenzo Bellini",
+  "era": "romantic",
+  "forms": [
+   "Oboe Concerto in E flat major",
+   "Symphony in D"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Franz Berwald",
+  "era": "romantic",
+  "forms": [
+   "Konzertstück for Bassoon and Orchestra",
+   "Symphony no. 3 in C major",
+   "Piano Concerto in D major",
+   "Piano Quintet no. 1 in C minor",
+   "Symphony no. 1 in G minor",
+   "Duo Concertino in A minor",
+   "Duo for Cello and Piano in B flat major",
+   "Duo for Violin and Piano in D major",
+   "Duo for Violin and Piano in D minor",
+   "Festival of the Bayadères"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Luigi Cherubini",
+  "era": "romantic",
+  "forms": [
+   "6 Pas redoublés and 2 marches for Prussian Regiment",
+   "Funeral March",
+   "Horn Sonata in F",
+   "Horn Sonata  no. 1 in F",
+   "Horn Sonata  no. 2 in F",
+   "Sonata  no. 2 in F for Horn and Strings",
+   "String Quartet no. 1 in E flat major",
+   "String Quartet no. 2 in C",
+   "String Quartet no. 3 in D minor",
+   "String Quartet no. 4 in E"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Gaetano Donizetti",
+  "era": "romantic",
+  "forms": [
+   "Allegro for Strings in C",
+   "Andante sostenuto",
+   "Andante sostenuto in F minor",
+   "Concertino  for Clarinet and Chamber Orchestra in B flat major",
+   "Concertino for English Horn and Orchestra in G",
+   "Concertino for Flute and Orchestra in C minor",
+   "Concertino for Oboe and Orchestra in F",
+   "Concertino in D for Flute and Orchestra",
+   "Concerto for Violin",
+   "Flute Sonata in C minor"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "John Field",
+  "era": "romantic",
+  "forms": [
+   "Piano Concerto no. 2 in A flat major",
+   "Divertissment no. 1 in E major",
+   "Divertissment no. 2 in A major",
+   "Piano Concerto no. 1 in E flat major",
+   "Piano Concerto no. 3 in E flat major",
+   "Piano Concerto no. 4 in E flat major",
+   "Piano Concerto no. 5 in C major",
+   "Piano Concerto no. 6 in C major",
+   "Piano Concerto no. 7 in C minor",
+   "Piano Quintet in A flat major"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Niccolò Paganini",
+  "era": "romantic",
+  "forms": [
+   "24 Caprices for Solo Violin",
+   "Violin Concerto no. 1 in E flat major",
+   "Sonata per la Grand Viola and Orchestra in C minor",
+   "Violin Concerto no. 2 in B minor",
+   "3 Duets",
+   "3 Duetti concertanti",
+   "3 Quartets",
+   "4 Nocturnes",
+   "4 Studies for Violin Solo",
+   "6 Duetti"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Gioachino Rossini",
+  "era": "romantic",
+  "forms": [
+   "6 Sonate a quattro",
+   "Allegro agitato in A minor",
+   "Andante",
+   "Andante and Variations on 'Di tanti palpiti",
+   "Concerto for Bassoon and Orchestra",
+   "Duo in D major",
+   "Fantasie in E flat major",
+   "Grand'Overtura Obbligato a Contrabasso in D",
+   "Harp Sonata in E flat major",
+   "Introduction"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Fernando Sor",
+  "era": "romantic",
+  "forms": [
+   "2 Themes variés and 12 Minuets",
+   "3 Duets",
+   "3 Pequeños Divertimento",
+   "3 Pièces de Société",
+   "3 Salon Pieces",
+   "6 Arias from Mozart's 'Magic Flute'",
+   "6 Bagatelles",
+   "6 Divertimenti",
+   "6 Petites Pièces faciles",
+   "6 Petites Pièces Progressives"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Louis Spohr",
+  "era": "romantic",
+  "forms": [
+   "Clarinet Concerto no. 1 in C minor",
+   "Violin Concerto no. 8 in A minor",
+   "6 Salonstucke",
+   "7 String Quintets",
+   "Adagio in G major",
+   "Clarinet Concerto no. 2 in E flat major",
+   "Clarinet Concerto no. 3 in F minor",
+   "Clarinet Concerto no. 4 in E minor",
+   "Concertante for 2 Violins and Orchestra in B minor",
+   "Concertante in A for 2 Violins and Orchestra"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Carl Maria von Weber",
+  "era": "romantic",
+  "forms": [
+   "Invitation to the Dance",
+   "Clarinet Concerto no. 1 in F minor",
+   "Grand Duo Concertant",
+   "Konzertstück in F minor",
+   "6 Progressions Sonatas for Piano and Violin Obligato",
+   "7 Variations on a Theme from Silvana for clarinet and piano",
+   "9 Variations in D minor on a Norwegian Air",
+   "Adagio and Rondo",
+   "Andante and Hungarian Rondo",
+   "Bassoon Concerto in F major"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Mily Balakirev",
+  "era": "romantic",
+  "forms": [
+   "Tamara",
+   "Expromt",
+   "Grand Fantaisie on Russian Folksongs",
+   "In Bohemia",
+   "King Lear",
+   "Octet for Flute",
+   "Overture on a Spanish March Theme",
+   "Piano Concerto no. 1 in F sharp minor",
+   "Russia",
+   "Suite on Pieces by Chopin"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Georges Bizet",
+  "era": "romantic",
+  "forms": [
+   "L' Arlésienne Suite no. 1",
+   "Symphony in C major",
+   "Jeux d'enfants",
+   "Carmen",
+   "L' Arlésienne Suite no. 2",
+   "La Sirène",
+   "Morceau à déchiffrer",
+   "Patrie",
+   "Petite Suite"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Max Bruch",
+  "era": "romantic",
+  "forms": [
+   "Scottish Fantasy",
+   "Violin Concerto no. 1 in G minor",
+   "Kol Nidrei: Adagio on Hebrew Melodies",
+   "4 Pieces for Cello and Piano",
+   "8 Pieces for Clarinet",
+   "Adagio appassionato",
+   "Adagio on Celtic Themes",
+   "Ave Maria",
+   "Canzone",
+   "Concerto for 2 Pianos in A flat minor"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Emmanuel Chabrier",
+  "era": "romantic",
+  "forms": [
+   "España",
+   "Joyeuse marche",
+   "Bourree fantasque",
+   "Suite pastorale",
+   "Fête polonaise",
+   "Lamento",
+   "Larghetto for Horn and Orchestra"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Ernest Chausson",
+  "era": "romantic",
+  "forms": [
+   "Poème",
+   "Concerto in D major",
+   "Quartet for Piano and Strings in A major",
+   "Symphony in B flat major",
+   "La tempête",
+   "Piano Trio in G minor",
+   "Pièce in C major",
+   "Soir de fête",
+   "Viviane"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "César Cui",
+  "era": "romantic",
+  "forms": [
+   "3 Scherzos",
+   "5 Petites Duos",
+   "Kaleidoscope",
+   "Orientale",
+   "Petite Suite",
+   "Suite concertante",
+   "Suite no. 2 in E major",
+   "Suite no. 3",
+   "Suite no. 4",
+   "Tarantella"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Vincent d'Indy",
+  "era": "romantic",
+  "forms": [
+   "Symphonie sur un chant montagnard francais",
+   "Istar",
+   "Jour d'été à la montagne",
+   "Cello Sonata",
+   "Chansons et Danses for 7 wind instruments",
+   "Choral varie",
+   "Concerto in E flat major",
+   "Diptyque mediterraneen",
+   "Fantasy on French Folk Tunes",
+   "Karadec"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Léo Delibes",
+  "era": "romantic",
+  "forms": [
+   "Coppélia",
+   "Le Roi s'amuse",
+   "Sylvia"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Mikhail Ivanovich Glinka",
+  "era": "romantic",
+  "forms": [
+   "Capriccio brillante on the Jota Aragonesa",
+   "Kamarinskaya",
+   "Nocturne for Harp in E flat major",
+   "Overture",
+   "Overture in D major",
+   "Septet in B flat major for Oboe",
+   "Serenade Es-dur on Themes from Donizetti’s Opera 'Anna Bolena'",
+   "Sextet in E flat major",
+   "Souvenirs of a summer night in Madrid",
+   "String Quartet in D major"
+  ],
+  "aliases": [
+   "Mikhail Glinka"
+  ]
+ },
+ {
+  "name": "Karl Goldmark",
+  "era": "romantic",
+  "forms": [
+   "Violin Concerto no. 1 in A minor",
+   "Rustic Wedding in E flat major",
+   "Ballad",
+   "Cello Sonata in F major",
+   "Im Frühling",
+   "In Italien",
+   "Penthesilea",
+   "Piano Quintet in B flat major",
+   "Piano Quintet in C sharp minor",
+   "Piano Trio in B flat major"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Charles Gounod",
+  "era": "romantic",
+  "forms": [
+   "Symphony no. 1 in D",
+   "6 Mélodies",
+   "Bacchanalia",
+   "Concertino for Flute and Chamber Orchestra",
+   "Fantasy on the Russian National Anthem",
+   "Funeral March of a Marionette in D minor",
+   "Marche-Fanfare for 12th Hussars in E flat major",
+   "Marche pontificale",
+   "Marche solennelle in E flat major",
+   "Petite Symphonie in B flat major for 9 Wind Instruments"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Edouard Lalo",
+  "era": "romantic",
+  "forms": [
+   "Symphonie espagnole",
+   "Cello Concerto in D minor",
+   "Symphony in G minor",
+   "2 Aubades",
+   "2 Impromptus",
+   "Allegro maestoso in C minor",
+   "Arlequin in G major",
+   "Cello Sonata in A minor",
+   "Chants russes for Cello and Piano",
+   "Concerto russe"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Jules Massenet",
+  "era": "romantic",
+  "forms": [
+   "Méditation",
+   "Cendrillon",
+   "Devant la Madonne",
+   "Esclarmonde",
+   "Fantaisie for Cello and Orchestra",
+   "Hérodiade",
+   "Le Cid",
+   "Morceau a déchiffrer",
+   "Phèdre",
+   "Suite no. 1"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Jacques Offenbach",
+  "era": "romantic",
+  "forms": [
+   "3 Grands duos concertants",
+   "Abendblätter",
+   "American Eagle Waltz",
+   "Brunes et Blondes",
+   "Chanson de Berthe",
+   "Chants du soir",
+   "Concerto militaire in G major",
+   "Danse bohémienne",
+   "Harmonies des bois",
+   "Introduction et valse melancolique"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Johann Strauss Jr",
+  "era": "romantic",
+  "forms": [
+   "An der schönen",
+   "Geschichten aus dem Wienerwald",
+   "Kaiser-Walzer",
+   "Pizzicato Polka",
+   "Tritsch-Tratsch-Polka",
+   "'s gibt nur a Kaiserstadt",
+   "Abschieds-Rufe",
+   "Abschieds-Walzer",
+   "Abschied von St.Petersburg",
+   "Accelerationen"
+  ],
+  "aliases": [
+   "Johann Jr",
+   "Johann Strauss II"
+  ]
+ },
+ {
+  "name": "Giuseppe Verdi",
+  "era": "romantic",
+  "forms": [
+   "String Quartet in E minor",
+   "Symphony in C major"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Richard Wagner",
+  "era": "romantic",
+  "forms": [
+   "Siegfried Idyll",
+   "A Faust Overture",
+   "American Centennial March",
+   "Columbus",
+   "Concert Overture no. 2",
+   "Entreactes tragiques",
+   "Huldigungsmarsch",
+   "Kaisermarsch",
+   "König Enzio",
+   "Polonia"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Charles-Marie Widor",
+  "era": "romantic",
+  "forms": [
+   "Symphony for organ and orchestra",
+   "Cavatine for violin and piano",
+   "Introduction and Rondo",
+   "Quartet in A minor for Piano and Strings",
+   "Quintet for piano and strings in D minor Op.7",
+   "Romance for violin and piano in E major",
+   "Salvum fac populum tuum",
+   "Sonata for cello and piano in A major",
+   "Sonata for violin and piano no. 1",
+   "Sonata for violin and piano no. 2"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Hugo Wolf",
+  "era": "romantic",
+  "forms": [
+   "Italian Serenade",
+   "Das Fest auf Solhaug",
+   "Intermezzo",
+   "Italian Serenade in G major",
+   "String Quartet in D minor"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Ferruccio Busoni",
+  "era": "romantic",
+  "forms": [
+   "Berceuse élégiaque",
+   "Piano Concerto in C major",
+   "Violin Concerto in D major",
+   "4 Bagatelles for Violin and Piano",
+   "Albumblatt",
+   "Andante con moto",
+   "Andantino",
+   "Cello Sonata in G minor",
+   "Concertino for Clarinet and Small Orchestra",
+   "Concerto in D minor"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Ernst von Dohnányi",
+  "era": "romantic",
+  "forms": [
+   "Variations on a Nursery Song",
+   "Serenade",
+   "Suite in F sharp minor Op.19",
+   "American Rhapsody",
+   "Cello Sonata in B flat major",
+   "Concertino for Harp and Chamber Orchestra",
+   "Konzertstück",
+   "Piano Concerto no. 1 in E minor",
+   "Piano Concerto no. 2 in B minor",
+   "Piano Quintet no. 1 in C minor"
+  ],
+  "aliases": [
+   "Erno Dohnanyi",
+   "Ernő Dohnányi"
+  ]
+ },
+ {
+  "name": "Paul Dukas",
+  "era": "romantic",
+  "forms": [
+   "L'Apprenti Sorcier",
+   "Symphony in C major",
+   "La Peri",
+   "Polyeucte",
+   "Villanelle"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "George Enescu",
+  "era": "romantic",
+  "forms": [
+   "2 Rhapsodies roumaines",
+   "Decet for 2 flutes",
+   "Violin Sonata no. 3 in A minor",
+   "Airs dans le genre roumin",
+   "Allegro in F minor",
+   "Andante malinconico",
+   "Andante religioso",
+   "Aria and Scherzino",
+   "Aubade in C major",
+   "Ballade"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Alexander Glazunov",
+  "era": "romantic",
+  "forms": [
+   "Violin Concerto in A minor",
+   "String Quintet for 2 violins",
+   "Symphony no. 4 in E flat major",
+   "Symphony no. 5 in B flat major",
+   "Symphony no. 7 in F major",
+   "2 Pieces",
+   "2 Preludes",
+   "5 Novelettes for String Quartet",
+   "Albumleaf for Trumpet and Piano in D flat major",
+   "Ballade in F major"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Reinhold Glière",
+  "era": "romantic",
+  "forms": [
+   "Symphony no. 3 in B minor",
+   "Harp Concerto",
+   "Horn Concerto",
+   "8 Pieces for Violin and Cello",
+   "10 Duos",
+   "Albumblätter",
+   "Ballad",
+   "Bronze Horseman Suite",
+   "Cello Concerto",
+   "Concerto for Coloratura Soprano and Orchestra"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Victor Herbert",
+  "era": "romantic",
+  "forms": [
+   "Cello Concerto no. 2 in E minor",
+   "A la valse",
+   "A Suite of Serenades",
+   "Auditorium Festival March",
+   "Badinage",
+   "Cannibal Dance",
+   "Canzonetta",
+   "Cello Concerto no. 1 in D major",
+   "Columbus Suite",
+   "Fleurette"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Engelbert Humperdinck",
+  "era": "romantic",
+  "forms": [
+   "Die Maurische Rhapsodie",
+   "Dornröschen",
+   "Merchant of Venice",
+   "Piano Quintet in E flat major",
+   "Piano Quintet in G",
+   "String Quartet in C",
+   "String Quartet Movement in C minor",
+   "String Quartet Movement in E minor"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Edward MacDowell",
+  "era": "romantic",
+  "forms": [
+   "Piano Concerto no. 2 in D minor",
+   "Suite no. 2 in E minor",
+   "Hamlet",
+   "Piano Concerto no. 1 in A minor",
+   "Romanze",
+   "Suite no. 1 in A minor"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Pietro Mascagni",
+  "era": "romantic",
+  "forms": [
+   "Danza esotica",
+   "L'apoteosi della cicogna",
+   "Mein erster Walzer",
+   "The Eternal City"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Giacomo Puccini",
+  "era": "romantic",
+  "forms": [
+   "3 Fugues for String Quartet",
+   "3 Minuets for String Quartet in A",
+   "Adagetto in F major",
+   "Capriccio sinfonico",
+   "Crisantemi",
+   "Preludio sinfonico in A",
+   "Scherzo for String Quartet in A minor",
+   "String Quartet in D"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Max Reger",
+  "era": "romantic",
+  "forms": [
+   "Variations and Fugue on a Theme of Mozart",
+   "2 String Quartets",
+   "3 Suites for Cello",
+   "3 Suites for Viola",
+   "7 Sonatas",
+   "8 Preludes and Fugues for Violin",
+   "Albumblatt and Romanze",
+   "Albumblatt in B flat major",
+   "Albumblatt in E flat major",
+   "Ballet Suite in D major"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Albert Roussel",
+  "era": "romantic",
+  "forms": [
+   "Symphony no. 3 in G minor",
+   "Suite in F major",
+   "Symphony no. 4 in A major",
+   "A Glorious Day",
+   "Andante and scherzo",
+   "Aria no. 2",
+   "Bacchus et Ariane",
+   "Bacchus et Ariane Suites",
+   "Concerto for Small Orchestra",
+   "Divertissement for piano and wind quintet"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Franz Schmidt",
+  "era": "romantic",
+  "forms": [
+   "Symphony no. 4 in C",
+   "Fuga Solemnis",
+   "Symphony no. 2 in E flat major",
+   "Variations on a Theme of Beethoven",
+   "Chaconne for Orchestra in D minor",
+   "Chaconne in C sharp minor",
+   "Concerto in E flat major",
+   "Konzertante Variationen uber ein Thema von Beethoven",
+   "Piano Concerto in E flat major",
+   "Piano Quintet in G"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Wilhelm Stenhammar",
+  "era": "romantic",
+  "forms": [
+   "Serenade in F major",
+   "Symphony no. 2 in G minor",
+   "Excelsior!",
+   "Piano Concerto no. 1 in B flat minor",
+   "Piano Concerto no. 2 in D minor",
+   "2 Sentimental Romances for Violin and Orchestra",
+   "Allegro brillante in E flat major",
+   "Allegro ma non tanto in A for violin",
+   "Chitra",
+   "Lodelezzi Sings"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Richard Strauss",
+  "era": "romantic",
+  "forms": [
+   "Also sprach Zarathustra",
+   "Don Juan",
+   "Eine Alpensinfonie",
+   "Till Eulenspiegels lustige Streiche",
+   "Tod und Verklärung",
+   "Don Quixote: Fantastic Variations for Cello and Orchestra",
+   "Duet-Concertino for Clarinet",
+   "Ein Heldenleben",
+   "Horn Concerto no. 2 in E flat major",
+   "Metamorphosen"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Josef Suk",
+  "era": "romantic",
+  "forms": [
+   "Symphony in C minor",
+   "Fairy Tale",
+   "Fantastic Scherzo op. 25",
+   "Fantasy for Violin and Orchestra",
+   "Serenade for strings in E flat major",
+   "4 Pieces for Violin and Piano",
+   "A Winter's Tale",
+   "Ballade and serenade",
+   "Ballade in D minor",
+   "Elegie for Piano Trio"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Eugene Ysaÿe",
+  "era": "romantic",
+  "forms": [
+   "Violin Sonata no. 3",
+   "6 Sonatas for Violin Solo",
+   "Poème élégiaque",
+   "Berceuse in F minor",
+   "Cello Sonata",
+   "Chant d'Hiver in B minor",
+   "Harmonies du soir",
+   "Les Neiges d'antan",
+   "Mazurka no. 3",
+   "Poem no. 2"
+  ],
+  "aliases": [
+   "Eugène Ysaÿe"
+  ]
+ },
+ {
+  "name": "Alexander von Zemlinsky",
+  "era": "romantic",
+  "forms": [
+   "Lyrische Symphonie for soprano",
+   "Die Seejungfrau",
+   "Sinfonietta",
+   "2 Satze",
+   "3 Ballettstucke",
+   "3 Stücke",
+   "Cello Sonata in A minor",
+   "Cymbeline",
+   "Humoresque",
+   "Movements"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "George Antheil",
+  "era": "modern",
+  "forms": [
+   "A Jazz Symphony",
+   "6 Little Pieces",
+   "Archipelago",
+   "Capital of the World",
+   "Concert",
+   "Lithuanian Night",
+   "McKonkey's Ferry ; A Concert Overture",
+   "Piano Concerto no. 1",
+   "Piano Concerto no. 2",
+   "Serenade"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Arnold Bax",
+  "era": "modern",
+  "forms": [
+   "Symphony no. 3",
+   "Tintagel",
+   "A Festival Overture",
+   "A Legend",
+   "Ballad for Violin and Piano",
+   "Between Dusk and Dawn",
+   "Cathaleen-ní-Hoolihan",
+   "Cello Concerto",
+   "Cello Sonata in E flat major",
+   "Cello Sonatina in D"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Alban Berg",
+  "era": "modern",
+  "forms": [
+   "Violin Concerto",
+   "3 Pieces for Orchestra",
+   "Lyric Suite",
+   "Passacaglia",
+   "String Quartet",
+   "4 Pieces for Clarinet and Piano",
+   "Adagio in F major",
+   "Chamber Concerto",
+   "Fugue in C major",
+   "Fugue on 2 subjects in C major"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Leonard Bernstein",
+  "era": "modern",
+  "forms": [
+   "Serenade",
+   "Meditations from \"Mass\"",
+   "Prelude",
+   "Symphony no. 2",
+   "America Medley",
+   "A Musical Toast",
+   "Brass Music",
+   "Candide",
+   "Clarinet Sonata",
+   "Concerto for Orchestra"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Ernest Bloch",
+  "era": "modern",
+  "forms": [
+   "Schelomo",
+   "Concerto grosso no. 1",
+   "Piano Quintet no. 1",
+   "2 Pieces for Viola and Piano",
+   "3 Jewish Poems",
+   "3 Nocturnes for Piano Trio",
+   "4 Episodes",
+   "Abodah: a Yom Kippur melody",
+   "Baal Shem: 3 Pictures of Hassidic life",
+   "Concertino for Flute"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Joly Braga Santos",
+  "era": "modern",
+  "forms": [
+   "Symphony no. 1",
+   "Symphony no. 2 in B minor",
+   "Symphony no. 3",
+   "Symphony no. 4",
+   "Cello Concerto",
+   "Concerto for strings in D",
+   "Divertimento for chamber orchestra no. 2",
+   "Divertimento for orchestra no. 1",
+   "Double Concerto for violin",
+   "Elegia a Viana da Mota"
+  ],
+  "aliases": [
+   "Joly Braga-Santos",
+   "Joly Santos"
+  ]
+ },
+ {
+  "name": "Camargo Guarnieri",
+  "era": "modern",
+  "forms": [
+   "Piano Concerto no. 2",
+   "Symphony no. 2",
+   "Abertura Concertante",
+   "Piano Concerto no. 1",
+   "Symphony no. 3",
+   "Violin Concerto no. 1",
+   "Violin Concerto no. 2",
+   "Canção Sertaneja",
+   "Choro for bassoon and orchestra",
+   "Choro for cello and orchestra"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Carlos Chávez",
+  "era": "modern",
+  "forms": [
+   "Symphony no. 2",
+   "Piano Concerto",
+   "Suite de caballos de vapor",
+   "Symphony no. 1",
+   "3 Pieces",
+   "Antigona",
+   "Cantos de México",
+   "Cello Concerto",
+   "Energia for Nine Instruments",
+   "Feuille d'album"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Maurice Duruflé",
+  "era": "modern",
+  "forms": [
+   "3 Dances",
+   "Prélude"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "George Gershwin",
+  "era": "modern",
+  "forms": [
+   "An American in Paris",
+   "Rhapsody in Blue",
+   "Cuban Overture",
+   "Piano Concerto in F",
+   "Second Rhapsody",
+   "Catfish Row: Symphonic Suite from Porgy and Bess",
+   "Dayful of Song",
+   "Lullaby",
+   "Porgy and Bess",
+   "Porgy and Bess: A Symphonic Picture"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Percy Grainger",
+  "era": "modern",
+  "forms": [
+   "The Warriors",
+   "Arrival Platform Humlet",
+   "Birthday Gift",
+   "Blithe Bells",
+   "Children's March",
+   "Chorale no. 2",
+   "Colleen Dhas  and strings",
+   "Colonial Song",
+   "Country Gardens",
+   "Danish Folk Music Suite"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Howard Hanson",
+  "era": "modern",
+  "forms": [
+   "Symphony no. 2",
+   "Centennial March",
+   "Concerto da camera",
+   "Concerto for organ",
+   "Concerto for piano and orchestra in G major",
+   "Dies Natalis II",
+   "Dies Natalis no. 1",
+   "Elegy in Memory of Serge Koussevitsky",
+   "Fantasy Variations on a Theme of Youth",
+   "For the First Time"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Roy Harris",
+  "era": "modern",
+  "forms": [
+   "Symphony no. 3",
+   "Acceleration",
+   "American Creed",
+   "Duo for cello and piano",
+   "Epilogue To Profiles in Courage .",
+   "Symphony no. 4",
+   "Symphony no. 5",
+   "Symphony no. 6",
+   "Symphony no. 7",
+   "Symphony no. 9"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Paul Hindemith",
+  "era": "modern",
+  "forms": [
+   "Symphonic Metamorphosis of Themes by Carl Maria von Weber",
+   "Symphony Mathis der Maler",
+   "Die Harmonie der Welt Symphony",
+   "Kammermusik no. 5",
+   "3 Easy Pieces",
+   "3 Pieces for Cello and Piano",
+   "3 Stucke",
+   "5 Stücke",
+   "8 Pieces",
+   "8 Stucke"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Vagn Holmboe",
+  "era": "modern",
+  "forms": [
+   "Chamber Concerto no. 11",
+   "Notturno",
+   "Symphony no. 2",
+   "Symphony no. 3 \"Sinfonia Rustica\"",
+   "Symphony no. 5",
+   "Symphony no. 6",
+   "Symphony no. 7",
+   "5 Intermezzi",
+   "7 Folk Ballads",
+   "Aspekter"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Arthur Honegger",
+  "era": "modern",
+  "forms": [
+   "Pacific 231",
+   "Symphony no. 3",
+   "Pastorale d'été",
+   "Rugby",
+   "Symphony no.  2",
+   "Symphony no. 4",
+   "Symphony no. 5  in D major",
+   "3 Contrepoints",
+   "3 Mouvements Symphoniques",
+   "Cello Concerto in C major"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Jacques Ibert",
+  "era": "modern",
+  "forms": [
+   "Escales",
+   "Divertissement",
+   "Flute Concerto",
+   "2 Interludes suivi de Carillion",
+   "2 Movements for 2 Flutes",
+   "3 Pièces brèves",
+   "5 Pièces en trio",
+   "6 Pièces",
+   "Aria",
+   "Ariette"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Charles Ives",
+  "era": "modern",
+  "forms": [
+   "Central Park in the Dark",
+   "Symphony no. 2",
+   "The Unanswered Question",
+   "A Symphony: New England Holidays",
+   "Orchestral Set no. 1: 3 Places in New England",
+   "String Quartet no. 2",
+   "Symphony no. 4",
+   "A Set of 3 Short Pieces",
+   "Chamber Set no. 4",
+   "Charlie Rutlage"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Dmitry Kabalevsky",
+  "era": "modern",
+  "forms": [
+   "The Comedians",
+   "Piano Concerto no. 3 in D",
+   "Symphony no. 2 in C minor",
+   "Cello Concerto no. 1 in G minor",
+   "Cello Concerto no. 2 in C major",
+   "Cello Sonata in B flat major",
+   "Colas Breugnon",
+   "Improvisation",
+   "Overture pathétique",
+   "Piano Concerto no. 1 in A minor"
+  ],
+  "aliases": [
+   "Dmitri Kabalevsky"
+  ]
+ },
+ {
+  "name": "Aram Khachaturian",
+  "era": "modern",
+  "forms": [
+   "Gayane Suite no. 1",
+   "Violin Concerto in D minor",
+   "Masquerada",
+   "Piano Concerto in D flat major",
+   "Spartacus Suite 1",
+   "2 Pieces on Themes from Uzbek Folk Songs",
+   "Cello Concerto in E minor",
+   "Concerto-Rhapsody for Cello and Orchestra in D minor",
+   "Concerto-Rhapsody for Piano and Orchestra in D flat major",
+   "Concerto-Rhapsody for Violin and Orchestra in B flat minor"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Erich Wolfgang Korngold",
+  "era": "modern",
+  "forms": [
+   "Violin Concerto in D major",
+   "Sinfonietta in B major",
+   "Baby Serenade",
+   "Cello Concerto in C major",
+   "Concerto for Piano Left-Hand and Orchestra",
+   "Mariettas Lied zur Laute",
+   "Military March in B flat major",
+   "Much Ado About Nothing",
+   "Piano Quintet in E major",
+   "Piano Trio in D major"
+  ],
+  "aliases": [
+   "Erich Korngold"
+  ]
+ },
+ {
+  "name": "Fernando Lopes-Graça",
+  "era": "modern",
+  "forms": [
+   "Poema de dezembro",
+   "Sinfonia",
+   "Suite Rustica no. 1",
+   "Marcha festiva",
+   "Piano Concerto no. 1",
+   "Piano Concerto no. 2",
+   "Violin Sonatina no. 1"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Bohuslav Martinů",
+  "era": "modern",
+  "forms": [
+   "Double Concerto",
+   "Piano Concerto no. 4",
+   "Cello Concerto no. 2",
+   "Cello Sonata no. 2",
+   "Frescoes of Piero della Francesca",
+   "Harpsichord Concerto",
+   "Musique de Chambre no. 1",
+   "Nonet for Wind Quintet",
+   "Oboe Concerto",
+   "Symphony no. 1"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Francisco Mignone",
+  "era": "modern",
+  "forms": [
+   "Festa das igrejas",
+   "Sinfonia Tropical",
+   "3 Valsas Brasileiras",
+   "Barcarola",
+   "Canciones Españolas",
+   "Congada",
+   "Essays  for string quartet",
+   "Seresta for double string quartet no. 2",
+   "String Quartet no. 1",
+   "String Quartet no. 2"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Ernest Moeran",
+  "era": "modern",
+  "forms": [
+   "Overture for a Masque",
+   "Sinfonietta",
+   "Symphony in G minor",
+   "Cello Concerto",
+   "Cello Sonata in A minor",
+   "Concerto",
+   "Concerto for cello and orchestra in B minor",
+   "Fantasy quartet for oboe",
+   "In the Mountain Country",
+   "Lonely Waters"
+  ],
+  "aliases": [
+   "E.J. Moeran",
+   "Ernest John Moeran"
+  ]
+ },
+ {
+  "name": "Carl Orff",
+  "era": "modern",
+  "forms": [
+   "Entrata",
+   "Quartettsatz"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Astor Piazzolla",
+  "era": "modern",
+  "forms": [
+   "Libertango",
+   "Aconcagua'",
+   "Sinfonía Buenos Aires",
+   "2 Piezas Breves",
+   "2 Tangos",
+   "3 Piezas Breves",
+   "3 Tangos for bandoneon and orchestra",
+   "4 for Tango",
+   "5 Pieces",
+   "5 Piezas for Guitar"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Joaquín Rodrigo",
+  "era": "modern",
+  "forms": [
+   "Concierto de Aranjuez",
+   "Fantasía para un gentilhombre",
+   "Concierto madrigal",
+   "2 Danzas españolas",
+   "2 Esbozos",
+   "2 Miniaturas andaluzas",
+   "2 piezas caballerescas",
+   "3 Piezas españolas",
+   "3 Viejos aires de danza",
+   "5 Piezas infantiles"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Arnold Schoenberg",
+  "era": "modern",
+  "forms": [
+   "Verklärte Nacht",
+   "5 Pieces for Orchestra",
+   "Cello Concerto",
+   "Chamber Symphony",
+   "Chamber Symphony no. 2 in E flat minor",
+   "Pelleas und Melisande",
+   "Piano Concerto",
+   "String Quartet no. 2 in F sharp minor",
+   "Variations for Orchestra",
+   "Violin Concerto"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "William Schuman",
+  "era": "modern",
+  "forms": [
+   "New England Triptych",
+   "American Festival Overture",
+   "American Hymn: Variations for Orchestra",
+   "A Prayer in Time of War",
+   "A Song of Orpheus: Fantasy for Cello and Orchestra",
+   "Chester: Overture for Band",
+   "Circus Overture",
+   "George Washington Bridge",
+   "Prelude for a Great Occasion",
+   "Symphony no. 3"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Michael Tippett",
+  "era": "modern",
+  "forms": [
+   "Concerto for Double String Orchestra",
+   "Fantasia Concertante on a Theme of Corelli",
+   "Piano Concerto",
+   "Symphony no. 2",
+   "Braint",
+   "Concerto for Orchestra",
+   "Fanfare no. 1",
+   "Fantasia on a Theme of Handel",
+   "Little Music",
+   "New Year Suite"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Edgard Varèse",
+  "era": "modern",
+  "forms": [
+   "Ionisation",
+   "Amériques",
+   "Arcana",
+   "Deserts",
+   "Poeme électronique",
+   "Density 21.5",
+   "Déserts for brass",
+   "Hyperprisme",
+   "Hyperprisms",
+   "Intégrales"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "William Walton",
+  "era": "modern",
+  "forms": [
+   "Symphony no. 1 in B flat minor",
+   "Violin Concerto",
+   "Viola Concerto",
+   "2 Pieces for strings",
+   "2 Pieces for Violin and Piano",
+   "5 Bagatelles",
+   "Anniversary Fanfare",
+   "A Queen's Fanfare",
+   "A Shavian Sequence",
+   "As You Like It"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Anton Webern",
+  "era": "modern",
+  "forms": [
+   "Passacaglia",
+   "5 Pieces",
+   "String Quartet",
+   "Symphony",
+   "2 Pieces",
+   "3 Pieces",
+   "4 Pieces",
+   "5 Movements",
+   "6 Bagatelles",
+   "6 Pieces"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Kurt Weill",
+  "era": "modern",
+  "forms": [
+   "Concerto",
+   "Symphony no. 1",
+   "Aufstieg und Fall der Stadt Mahagonny",
+   "Berlin im Licht",
+   "Cello Sonata",
+   "Symphony no. 2"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Malcolm Arnold",
+  "era": "contemporary",
+  "forms": [
+   "A Grand",
+   "Divertimento for Flute",
+   "English Dances",
+   "3 Shanties",
+   "4 Cornish Dances",
+   "4 Irish Dances",
+   "4 Scottish Dances",
+   "4 Welsh Dances",
+   "5 Pieces for Violin and Piano",
+   "A Flourish"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Milton Babbitt",
+  "era": "contemporary",
+  "forms": [
+   "Accompanied Recitative",
+   "Around the horn",
+   "Beaten Paths",
+   "Clarinet Quintet",
+   "Composition for Synthesizer",
+   "Composition for Viola and Piano",
+   "Correspondences for String Orchestra and Synthesized Tape",
+   "Ensembles for Synthesizer",
+   "Homily",
+   "Melismata"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Luciano Berio",
+  "era": "contemporary",
+  "forms": [
+   "2 Pieces",
+   "34 Duetti",
+   "Boccherini",
+   "Call",
+   "Chemins II on Sequenza VI",
+   "Chemins IV on Sequenza VII",
+   "Corale on Sequenza VIII",
+   "Ekphrasis",
+   "Formazioni",
+   "Good Night"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Harrison Birtwistle",
+  "era": "contemporary",
+  "forms": [
+   "Secret Theatre",
+   "5 Distances for 5 Instruments",
+   "9 Movements",
+   "An Interrupted Endless Melody",
+   "Carmen Arcadiae Mechanicae Perpetuum",
+   "Chorale from a Toy-Shop",
+   "Duets for Storab",
+   "Earth Dances",
+   "Endless Parade",
+   "Gawain's Journey"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Pierre Boulez",
+  "era": "contemporary",
+  "forms": [
+   "Messagesquisse",
+   "Rèpons",
+   "...explosante-fixe...",
+   "Anthemes",
+   "Anthemes 2",
+   "Dialogue de l'ombre double",
+   "Domaines pour clarinette seule",
+   "Doubles",
+   "Dérive 1",
+   "Dérive 2"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "John Cage",
+  "era": "contemporary",
+  "forms": [
+   "Concerto for Prepared Piano and Chamber Orchestra",
+   "First Construction",
+   "Imaginary Landscape no. 1",
+   "String Quartet in 4 Parts",
+   "4'33\"",
+   "0' 00\"",
+   "27'10.554\"",
+   "108",
+   "Amores",
+   "Atlas Eclipticalis"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Elliott Carter",
+  "era": "contemporary",
+  "forms": [
+   "Concerto for Orchestra",
+   "String Quartet no. 4",
+   "3 Duetti",
+   "4 Lauds",
+   "8 Etudes and a Fantasy",
+   "8 Pieces for 4 Timpani",
+   "A 6 Letter Letter",
+   "Asko Concerto",
+   "A Sunbeam's Architecture",
+   "A Symphony of Three Orchestras"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "George Crumb",
+  "era": "contemporary",
+  "forms": [
+   "Black Angels",
+   "4 Nocturnes",
+   "11 Echoes of Autumn",
+   "An Idyll for the Misbegotten",
+   "Cello Sonata",
+   "Music for a Summer Evening",
+   "Quest",
+   "Vox Balaenae"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Henri Dutilleux",
+  "era": "contemporary",
+  "forms": [
+   "Métaboles",
+   "Symphony no. 2",
+   "Timbres",
+   "Tout un monde lointain",
+   "Choral",
+   "Diptyque: Les citations",
+   "Flute Sonatina",
+   "L'arbre des songes",
+   "Mystère de l'instant",
+   "Oboe Sonata"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Philip Glass",
+  "era": "contemporary",
+  "forms": [
+   "Glassworks",
+   "Violin Concerto",
+   "Symphony no. 1",
+   "5 Dance Pieces",
+   "600 Lines",
+   "Cello Concerto",
+   "Concerto Fantasy",
+   "Concerto for Saxophone Quartet",
+   "Concerto Grosso",
+   "Days and Nights in Rochina"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Morton Gould",
+  "era": "contemporary",
+  "forms": [
+   "A Lincoln Legend",
+   "American Ballads",
+   "American Salute",
+   "Ballad",
+   "Benny's Gig",
+   "Cinerama Holiday Suite",
+   "Concerto Grosso",
+   "Derivations",
+   "Elegy",
+   "Fall River Legend"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Sofia Gubaidulina",
+  "era": "contemporary",
+  "forms": [
+   "Stimmen ... Verstummen",
+   "Violin Concerto no. 1",
+   "...The Deceitful Face of Hope and of Despair",
+   "7 Etűden für Konrabass",
+   "10 Preludes",
+   "Allegro Rustico",
+   "An Angel",
+   "Ballads  for 2 trumpets and piano",
+   "Bassoon Concerto",
+   "Concordanza"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Hans Werner Henze",
+  "era": "contemporary",
+  "forms": [
+   "Piano Concerto no. 2",
+   "Symphony no. 7",
+   "3 Marchenbilder aus Pollicino",
+   "3 Tientos",
+   "5 Night Pieces",
+   "Adagio",
+   "Boulevard Solitude: Intermezzi",
+   "Capriccio",
+   "Carillon",
+   "Compases para Preguntas Ensimisades"
+  ],
+  "aliases": [
+   "Hans Henze"
+  ]
+ },
+ {
+  "name": "György Ligeti",
+  "era": "contemporary",
+  "forms": [
+   "Cello Concerto",
+   "Piano Concerto",
+   "Violin Concerto",
+   "2 Movements for String Quartet",
+   "6 Bagatelles",
+   "10 Pieces for Wind Quintet",
+   "Andante and Allegretto",
+   "Apparitions",
+   "Atmosphères",
+   "Ballade and Dance"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Witold Lutoslawski",
+  "era": "contemporary",
+  "forms": [
+   "Jeux venitiens",
+   "Cello Concerto",
+   "Chain 2: Dialogue for Violin and Orchestra",
+   "Concerto for Orchestra",
+   "Livre pour orchestre",
+   "String Quartet",
+   "Symphony no. 2",
+   "Symphony no. 3",
+   "3 Postludes",
+   "5 Dance Preludes"
+  ],
+  "aliases": [
+   "Witold Lutosławski"
+  ]
+ },
+ {
+  "name": "Luigi Nono",
+  "era": "contemporary",
+  "forms": [
+   "Contrappunto dialettico alla mente",
+   "La lontananza nostalgica utopica futura",
+   "'Hay que caminar' soñando",
+   "A Pierre. Dell' azzuro silenzio",
+   "Con Luigi Dallapiccola",
+   "Epitaffio per Federico Garcia Lorca no. 2: Y su sangre ya viene cantando",
+   "Post-Prae-ludium no. 1 'per Donau'"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Krzysztof Penderecki",
+  "era": "contemporary",
+  "forms": [
+   "Threnody 'to the Victims of Hiroshima'",
+   "Symphony no. 3",
+   "3 Miniatures",
+   "3 Pieces in Old Style",
+   "Anaklasis",
+   "Cadenza",
+   "Capriccio",
+   "Capriccio for Oboe and String Orchestra",
+   "Capriccio for Siegfried Palm",
+   "Cello Concerto no. 2"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Einojuhani Rautavaara",
+  "era": "contemporary",
+  "forms": [
+   "Cantus Arcticus",
+   "Symphony no. 7",
+   "Angels and Visitations",
+   "Piano Concerto no. 1",
+   "Symphony no. 8",
+   "Violin Concerto",
+   "Adagio celeste",
+   "A Finnish Myth",
+   "Anadyomene",
+   "Annunciations"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Steve Reich",
+  "era": "contemporary",
+  "forms": [
+   "Different Trains",
+   "Music for Pieces of Wood",
+   "3 Movements",
+   "City Life",
+   "It's Gonna Rain",
+   "3 Variations for Orchestra",
+   "4 Organs",
+   "8 Lines",
+   "Clapping Music",
+   "Electric Counterpoint"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Wolfgang Rihm",
+  "era": "contemporary",
+  "forms": [
+   "Abschieds-Marsch",
+   "Antlitz",
+   "Canzona nuova",
+   "COLL'ARCO",
+   "Dis-Kontur",
+   "Doppelgesang",
+   "Dritte Musik",
+   "Dunkles Spiel",
+   "Dyade",
+   "Erscheinung"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Ned Rorem",
+  "era": "contemporary",
+  "forms": [
+   "Symphony no. 3",
+   "4 Prayers",
+   "9 Episodes for Four Players",
+   "Book of Hours",
+   "Bright Music",
+   "Cello Concerto",
+   "Dances",
+   "Day Music",
+   "Double Concerto for violin",
+   "Flute Concerto"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Alfred Schnittke",
+  "era": "contemporary",
+  "forms": [
+   "Concerto Grosso no. 1",
+   "Concerto Grosso no. 2",
+   "Symphony no. 1",
+   "Viola Concerto",
+   "Violin Sonata no. 1",
+   "4 Hymns",
+   "A Paganini",
+   "Canon in Memoriam Igor Stravinsky",
+   "Cello Concerto no. 1",
+   "Cello Concerto no. 2"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Karlheinz Stockhausen",
+  "era": "contemporary",
+  "forms": [
+   "Gruppen für drei Orchester",
+   "Aus den sieben Tagen",
+   "Kontakte",
+   "Dr. K-Sextet",
+   "Helikopter String Quartet",
+   "In Freundschaft",
+   "Kreuzspiel",
+   "Mantra",
+   "Solo",
+   "Spiral"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Toru Takemitsu",
+  "era": "contemporary",
+  "forms": [
+   "November Steps",
+   "Requiem",
+   "A Bird Came Down the Walk",
+   "A Flock Descends Into the Pentagonal Garden",
+   "Air for solo flute",
+   "Aki",
+   "All in Twilight",
+   "And Then I Knew 'Twas Wind",
+   "Archipelago S.",
+   "Asterism"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Iannis Xenakis",
+  "era": "contemporary",
+  "forms": [
+   "Metastasis",
+   "Pléïades",
+   "Psappha",
+   "Achorripsis",
+   "Akea",
+   "Akrata",
+   "Aroura",
+   "Ata",
+   "Charisma",
+   "Dhipli Zyia"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "John Adams",
+  "era": "contemporary",
+  "forms": [
+   "Harmonielehre",
+   "Short Ride in a Fast Machine",
+   "Doctor Atomic Symphony",
+   "The Dharma at Big Sur",
+   "Violin Concerto",
+   "Berceuse élégiaque",
+   "Chamber Symphony",
+   "Fellow Traveler",
+   "Grand Pianola Music",
+   "John's Book of Alleged Dances"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Thomas Adès",
+  "era": "contemporary",
+  "forms": [
+   "Asyla",
+   "Three Studies from Couperin",
+   "Violin Concerto",
+   "Totentanz",
+   "Catch",
+   "Chamber Symphony",
+   "Concerto for Piano and Orchestra",
+   "Polaris: Voyage for Orchestra",
+   "Tevot"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "John Corigliano",
+  "era": "contemporary",
+  "forms": [
+   "Clarinet Concerto",
+   "Symphony no. 1",
+   "The Mannheim Rocket",
+   "Black November Turkey",
+   "Chaconne from The Red Violin",
+   "Conjurer",
+   "Elegy",
+   "Fancy on a Bach Air",
+   "Fantasia on an Ostinato",
+   "Phantasmagoria"
+  ],
+  "aliases": []
+ },
+ {
+  "name": "Michael Daugherty",
+  "era": "contemporary",
+  "forms": [
+   "Metropolis Symphony",
+   "Deus Ex Machina",
+   "Fire and Blood",
+   "Bells for Stokowski",
+   "Bizarro for symphonic winds and percussion",
+   "Brooklyn Bridge",
+   "Dead Elvis",
+   "Desi",
+   "Flamingo",
+   "Ghost Ranch"
+  ],
+  "aliases": []
+ }
+]

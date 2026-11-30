@@ -33,10 +33,15 @@ _NAME_INDEX: list[tuple[str, Composer]] = sorted(
 
 def find_composer(title: str, artists: list[str]) -> Composer | None:
     """Composer credited in the artist list (how labels tag classical), else a 'Surname:' title prefix."""
-    for artist in artists:
-        a = norm(artist)
+    # Exact credits first: ensembles named after a composer ("Alban Berg Quartett", "Borodin
+    # Quartet") play other composers' music.
+    names = [norm(a) for a in artists]
+    for name, composer in _NAME_INDEX:
+        if name in names:
+            return composer
+    for a in names:
         for name, composer in _NAME_INDEX:
-            if a == name or (len(name) > 8 and name in a):
+            if len(name) > 8 and name in a:
                 return composer
     t = norm(title)
     for name, composer in _NAME_INDEX:

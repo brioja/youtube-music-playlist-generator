@@ -17,3 +17,6 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
 packages = ["ytm_classical"]
+
+[tool.setuptools.package-data]
+ytm_classical = ["openopus.json"]
