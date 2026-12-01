@@ -214,7 +214,9 @@ Hába, Wyschnegradsky, Ben Johnston, Scelsi, Tenney, Radulescu, Catherine Lamb a
 are in `ytm_classical/microtonal.py`. On top of that:
 
 - **A tuning must be named:** a search result is kept only when its title or album names a tuning other
-  than 12-EDO, unless it comes from a channel that posts only microtonal music.
+  than 12-EDO, unless it comes from a channel that posts only microtonal music. Temperament names that
+  are also ordinary words (porcupine, mavila, orwell) and "N tet" (jazz quintets, Vietnamese Tết songs)
+  count only next to a word like temperament, tuning, EDO or organ.
 - **No drums or percussion:** titles that mention drums, beats or beat-driven genres are left out, along
   with artists whose music is beat-driven (Sevish, King Gizzard).
 - **Instrumental only:** titles and albums that mention singing, choirs, Vocaloid, masses or operas are

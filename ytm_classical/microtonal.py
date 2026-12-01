@@ -94,7 +94,7 @@ QUERIES: tuple[str, ...] = (
     "Lumatone improvisation", "just intonation", "just intonation piano", "just intonation improvisation",
     "just intonation guitar", "just intonation string quartet", "adaptive just intonation",
     "quarter tone piano", "quarter-tone", "quarter tone guitar", "sixth-tone", "Bohlen-Pierce",
-    "meantone temperament", "porcupine temperament", "mavila", "harmonic series music", "hexany",
+    "meantone temperament", "porcupine temperament", "mavila temperament", "harmonic series music", "hexany",
     "Erv Wilson scale", "19 tone equal temperament", "31 tone equal temperament", "Huygens Fokker organ",
     "31-tone organ", "Fokker organ", "retuned piano", "Wyschnegradsky", "norokusi",
     "Hiroki Naito microtonal", "Tapeworm Saga", "YoVariable microtonal", "Mike Battaglia 31-EDO",
@@ -103,7 +103,7 @@ QUERIES: tuple[str, ...] = (
     "Hexana xenharmonic", "Deister Orchestra edo", "Nick Vuci microtonal", "Matthew Sheeran microtonal",
     "Easley Blackwood microtonal etude",
     *(f"{n}-EDO" for n in (7, 10, 11, 13, 14, 15, 16, 17, 19, 22, 24, 26, 31, 34, 41, 53)),
-    *(f"{n} tet" for n in (5, 8, 12, 18, 20, 21, 25, 27, 28, 30, 32, 33, 35, 37, 38, 39, 40, 42, 44, 45)),
+    *(f"{n}-TET" for n in (5, 8, 18, 20, 21, 25, 27, 28, 30, 32, 33, 35, 37, 38, 39, 40, 42, 44, 45)),
     *(f"xenharmonic {w}" for w in ("piano", "guitar", "orchestra", "ambient", "classical", "improvisation")),
     *(f"{w} microtonal" for w in ("fretless guitar", "Seaboard", "Tonal Plexus", "harmonium", "theremin",
                                   "keyboard", "minimalism", "drone", "string trio", "wind quintet", "brass",
@@ -118,16 +118,23 @@ QUERIES: tuple[str, ...] = (
 )
 
 # A tuning named in the title or album. 12edo/12-TET is ordinary tuning, so it doesn't count.
-_TWELVE = re.compile(r"\b12[ -]?(?:edo|tet|et)\b")
+_TWELVE = re.compile(r"\b12[ -]?(?:edo|tet|et|equal)\b")
 TUNING = re.compile(
-    r"microton\w*|macroton\w*|xenharm\w*|xen\b|\b\d+[ -]?(?:edo|ed2|ed3|edt|ed\d/\d)\b|\b(?:\d\d+[ -]?|\d[ -])tet\b|"
-    r"\bedo[ -]?\d+\b|"
-    r"\b\d+[ -](?:tone|note|step)s?[ -](?:equal|temperament|scale|tuning|octave)|equal temperament|"
+    r"microton\w*|macroton\w*|xenharm\w*|\b\d+[ -]?(?:edo|ed2|ed3|edt|ed\d/\d)\b|\b\d\d+-?tet\b|"
+    r"\b(?:1\d|2[0-2]|3[1-9]|4\d|5[0-3]|72) tet\b|\bin (?:porcupine|mavila|pajara|orwell)\b|\bedo[ -]?\d+\b|\b\d+[ -]equal\b|"
+    r"\b\d+[ -](?:tone|note|step)s?[ -](?:equal|temperament|scale|tuning|octave)|"
     r"equal divisions?|just[ -]intonation|\bji\b|\blumatone\b|quarter[ -]?tones?|third[ -]tones?|"
-    r"sixth[ -]tones?|bohlen[ -]?pierce|meantone|\bporcupine\b|\bmavila\b|\bpajara\b|\borwell\b|"
-    r"harmonic series|\bhexany\b|\beikosany\b|\bwyschnegradsky|\bfokker\b|\bretuned\b|\b\d+[ -]limit\b|"
+    r"sixth[ -]tones?|bohlen[ -]?pierce|meantone|"
+    r"\bhexany\b|\beikosany\b|\bwyschnegradsky|\bretuned\b|\b\d+[ -]limit\b|"
     r"well[ -]tuned piano|\bekmelic|sonido 13|微分音"
 )
+# Words that name a tuning only in context: temperaments that are also animals, surnames and places
+# ("Never Pet A Porcupine", the Sri Lankan song "Mavila"), "N tet" (jazz quintets, and Vietnamese Tết songs,
+# which is why the spaced "NN tet" in TUNING skips the Tết dates 23 to 30),
+# "harmonic series" and "equal temperament" (mostly ordinary 12-tone music). They count only next to one
+# of _CONTEXT, as in "porcupine temperament", "5-TET microtonal" or "Fokker organ".
+_LOOSE = re.compile(r"\b(?:porcupine|mavila|pajara|orwell|xen|fokker|harmonic series|equal temperament|\d+[ -]?tet)\b")
+_CONTEXT = re.compile(r"temperament|tuning|\btuned\b|\bedo\b|\borgan\b|\bhuygens")
 TRUSTED = re.compile(
     r"\b(norokusi|seasons of - microtonal music|lumatone keyboard|tapeworm saga|luke palmer|xotla|hexana|"
     r"claudi meneghin)\b"
@@ -165,7 +172,7 @@ _JUNK = (
     r"8d audio|ringtone|karaoke|backing tracks?|play-?along|drones? for practice|for practice|sleep\w*|"
     r"\d+ hours?|1 hour|loop(?:ed)?|remix\w*|live coding|king gizzard|biptunia|"
     r"improve your intonation|intonation practice|tuning drone|tuning note|"
-    r"(?:major|minor) chord \d+"
+    r"(?:major|minor) chord \d+|tet festival\w*"
 )
 _TITLE_OUT = re.compile(rf"\b({_PERCUSSION}|{_REGIONAL}|{_JUNK})\b")
 _JUNK_ALBUM = re.compile(rf"\b({_PERCUSSION}|{_REGIONAL}|{_JUNK}|vocal\w*|songs? of|lieder|mass|opera|cantata)\b")
@@ -182,7 +189,8 @@ MIN_S, MAX_S = 120, 30 * 60
 
 
 def names_tuning(text: str) -> bool:
-    return bool(TUNING.search(_TWELVE.sub("", norm(text))))
+    t = _TWELVE.sub("", norm(text))
+    return bool(TUNING.search(t) or _LOOSE.search(t) and _CONTEXT.search(_LOOSE.sub("", t)))
 
 
 def rejected(title: str, blocklist=()) -> str | None:
@@ -195,6 +203,8 @@ def rejected(title: str, blocklist=()) -> str | None:
         return "vocal"
     if _TALK.search(t):
         return "talk"
+    if _LOOSE.search(t) and not names_tuning(title):
+        return "no tuning"
     m = _TITLE_OUT.search(t)
     if m:
         word = m.group(1)

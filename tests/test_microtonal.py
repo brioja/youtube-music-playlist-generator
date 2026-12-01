@@ -13,6 +13,23 @@ def test_titles_must_name_a_tuning_other_than_12edo():
     assert not names_tuning("Vinicius Chagas 5tet tributo")  # a jazz quintet, not 5-TET
 
 
+def test_temperament_names_need_context():
+    assert not names_tuning("Never Pet A Porcupine Never Pet A Porcupine")
+    assert not names_tuning("Mavila Penevi Rupe")  # a Sri Lankan song
+    assert not names_tuning("CA PHE QUOC DAN DEM 30 TET 19")  # Tết, the Vietnamese new year
+    assert not names_tuning("Stella By Starlight MBB 5 tet")
+    assert not names_tuning("I Pine to Be on Her Mind Conversations in Equal Temperament, Vol. 2")
+    assert not names_tuning("Bach twelve tone equal temperament BWV881")
+    assert names_tuning("Porcupine temperament study")
+    assert names_tuning("A Little Christmas Song Medley in Mavila")
+    assert names_tuning("Blame (19 TET)")
+    assert names_tuning("Tayyar for Fokker organ")
+    assert names_tuning("wind farm in 19 equal temperament")
+    assert rejected("Never Pet A Porcupine") == "no tuning"
+    assert rejected("G.30 Magic Porcupine (22 edo)") is None
+    assert rejected("45 Tet Festival_Mua Xuan Cua Me_Hoang Phong_6min01") == "junk"
+
+
 def test_rejects_drums_vocals_talk_and_maqam():
     assert rejected("Microtonal Acid Dub, Pt. 4") == "percussion"
     assert rejected("Heavy Microtonal Math Rock Odyssey") == "percussion"
