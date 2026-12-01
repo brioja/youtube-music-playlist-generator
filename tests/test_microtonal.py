@@ -66,6 +66,9 @@ class FakeYT:
     def search(self, query, filter, limit):
         return self.results if filter == "videos" else []
 
+    def get_playlist(self, playlist_id, limit):
+        return {"tracks": self.results}
+
 
 def video(vid, title, artist, secs=200):
     return {"videoId": vid, "title": title, "artists": [{"name": artist}], "duration_seconds": secs}
@@ -76,12 +79,27 @@ def test_video_search_needs_a_tuning_or_a_trusted_channel():
                  video("2", "Heart and Soul", "Luke Palmer"),  # trusted channel
                  video("3", "Heart and Soul", "Some Pianist"),  # no tuning named
                  video("4", "Rhythm of the Night (31edo)", "King Gizzard & The Lizard Wizard")])
-    gen = MicrotonalGenerator(yt, rng=random.Random(0), seeds=[], queries=["31edo"])
+    gen = MicrotonalGenerator(yt, rng=random.Random(0), seeds=[], queries=["31edo"], playlists=[])
     assert sorted(t.video_id for t in gen.generate(10)) == ["1", "2"]
 
 
 def test_one_artist_is_capped():
     yt = FakeYT([video(str(i), f"Fugue {i} in 31edo", "Claudi Meneghin") for i in range(80)])
-    gen = MicrotonalGenerator(yt, rng=random.Random(0), seeds=[], queries=["31edo"])
+    gen = MicrotonalGenerator(yt, rng=random.Random(0), seeds=[], queries=["31edo"], playlists=[])
     assert len(gen.generate(100)) == MICROTONAL.max_per_artist
 
+
+
+def test_curated_playlists_skip_the_tuning_check_but_not_the_rest():
+    yt = FakeYT([video("1", "Two Chord Revery", "Neil Thornock"),
+                 video("2", "Short", "Neil Thornock", secs=30),
+                 video("3", "Gleam", "Sevish"),
+                 video("4", "Drum Solo", "Neil Thornock")])
+    gen = MicrotonalGenerator(yt, rng=random.Random(0), seeds=[], queries=[], playlists=["PLx"])
+    assert [t.video_id for t in gen.generate(10)] == ["1"]
+
+
+def test_ancient_greek_tunings_count():
+    assert names_tuning("Meditation in Archytas Soft Lydian Diatonic")
+    assert names_tuning("Hans-André Stamm Pavane on the Enharmonic Tetrachord")
+    assert names_tuning("Septimal Harmony: Next Girl")

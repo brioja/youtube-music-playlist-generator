@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import re
 
-from .fantasy import AlbumGenerator, Mode, Track
+from .fantasy import AlbumGenerator, Mode, Track, from_playlist
 from .works import norm
 
 # (search query, text the album title or its artists must contain)
@@ -115,6 +115,22 @@ QUERIES: tuple[str, ...] = (
     *(f"microtonal {w}" for w in ("suite", "canon", "chorale", "toccata", "fantasia", "variations", "miniature",
                                   "minuet", "passacaglia", "chamber")),
     *(f"EDO {w}" for w in ("music", "piano", "guitar", "organ", "harpsichord", "strings")),
+    # Composers and channels posted in the Xenharmonic Alliance Discord's #found-xen-music (2026).
+    "Neil Thornock microtonal", "Pseud Sapien edo", "Chris Kline edo", "豊穣ミノリ 平均律", "Thorn Demon EDO",
+    "Bryan Deister edo", "StarNote Riste microtonal", "NotationX EDO", "Woyten EDO", "Prent Rodgers microtonal",
+    "Mats Öljare Bohlen-Pierce", "Streetlights Behind the Trees TET", "Lowell Hohstadt microtonal",
+    "Socratic Swansongs", "Gary Garrett septimal", "Rod Poole just intonation guitar",
+    "Hans-André Stamm enharmonic", "Harai Tamanegiro temperament", "HEHEHE I AM A SUPAHSTAR SAGA TET",
+    "MegaloDapper just intonation", "Publio Delgado microtonal",
+)
+
+# Hand-curated playlists, also from #found-xen-music. Their tracks skip the tuning-name check (titles like
+# "Two Chord Revery" don't say "31edo") but still go through every other filter.
+PLAYLISTS: tuple[str, ...] = (
+    "PLLo_KrfM9ZY-smB8RNnl4kvQtv-sBtyJG",  # Neil Thornock microtonal
+    "PLXWhHHYawsGQ",  # Pseud Sapien: 1 to 100 or more (the "gremlins")
+    "PLhJ7Xori8zTQKBp9J1CAmXQdXFxaibgjf",  # Streetlights Behind the Trees: Protostellar | Alpha OST
+    "PLizlLtQWZP4gYqv7WyRzxh1dix8KmF-8s",  # Lowell Hohstadt: Integrated Frequency
 )
 
 # A tuning named in the title or album. 12edo/12-TET is ordinary tuning, so it doesn't count.
@@ -125,7 +141,7 @@ TUNING = re.compile(
     r"\b\d+[ -](?:tone|note|step)s?[ -](?:equal|temperament|scale|tuning|octave)|"
     r"equal divisions?|just[ -]intonation|\bji\b|\blumatone\b|quarter[ -]?tones?|third[ -]tones?|"
     r"sixth[ -]tones?|bohlen[ -]?pierce|meantone|"
-    r"\bhexany\b|\beikosany\b|\bwyschnegradsky|\bretuned\b|\b\d+[ -]limit\b|"
+    r"\bhexany\b|\beikosany\b|\bseptimal\b|\barchytas\b|enharmonic (?:tetrachord|genus)|\bwyschnegradsky|\bretuned\b|\b\d+[ -]limit\b|"
     r"well[ -]tuned piano|\bekmelic|sonido 13|微分音"
 )
 # Words that name a tuning only in context: temperaments that are also animals, surnames and places
@@ -137,7 +153,7 @@ _LOOSE = re.compile(r"\b(?:porcupine|mavila|pajara|orwell|xen|fokker|harmonic se
 _CONTEXT = re.compile(r"temperament|tuning|\btuned\b|\bedo\b|\borgan\b|\bhuygens")
 TRUSTED = re.compile(
     r"\b(norokusi|seasons of - microtonal music|lumatone keyboard|tapeworm saga|luke palmer|xotla|hexana|"
-    r"claudi meneghin)\b"
+    r"claudi meneghin|socratic swansongs|pseud sapien|neil thornock)\b"
 )
 
 # Drums, percussion, and genres that almost always have a beat.
@@ -221,14 +237,27 @@ MICROTONAL = Mode(SEEDS, (), rejected, _JUNK_ALBUM, _BAD_ARTIST, min_s=MIN_S, ma
 
 
 class MicrotonalGenerator(AlbumGenerator):
-    def __init__(self, ytmusic, *, queries=None, **kw):
+    def __init__(self, ytmusic, *, queries=None, playlists=None, **kw):
         super().__init__(ytmusic, MICROTONAL, **kw)
         self.queries = QUERIES if queries is None else queries
-        # AlbumGenerator searches song_seeds through _songs; each query here is one such seed.
-        self.song_seeds = tuple((q, None) for q in self.queries)
+        self.playlists = PLAYLISTS if playlists is None else playlists
+        # AlbumGenerator fetches song_seeds through _songs: a search query, or ("playlist", id).
+        self.song_seeds = tuple((q, None) for q in self.queries) + tuple(("playlist", p) for p in self.playlists)
+
+    def _playlist(self, playlist_id: str) -> list[Track]:
+        try:
+            tracks = from_playlist(self.yt.get_playlist(playlist_id, limit=None).get("tracks") or [])
+        except Exception as e:
+            self.log.append(f"playlist {playlist_id} failed: {e}")
+            return []
+        m = self.mode
+        return [t for t in tracks if m.min_s <= t.duration_s <= m.max_s
+                and not m.junk_album.search(norm(t.album)) and not m.bad_artist.search(norm(t.artist))]
 
     def _songs(self, seed) -> list[Track]:
-        query, _ = seed
+        query, playlist_id = seed
+        if query == "playlist":
+            return self._playlist(playlist_id)
         results = []
         for flt in ("videos", "songs"):  # the xenharmonic scene is mostly videos
             try:

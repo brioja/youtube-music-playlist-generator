@@ -210,7 +210,8 @@ Instrumental microtonal music with no drums, percussion or vocals. Most of the x
 Battaglia's Lumatone videos, norokusi, Tapeworm Saga, Claudi Meneghin) is posted as YouTube videos rather
 than albums, so this mode searches videos and songs for tunings (19-EDO, 31-TET, just intonation,
 quarter-tone, Bohlen-Pierce and so on) as well as crawling albums of microtonal classical music (Haas,
-Hába, Wyschnegradsky, Ben Johnston, Scelsi, Tenney, Radulescu, Catherine Lamb and others). The sources
+Hába, Wyschnegradsky, Ben Johnston, Scelsi, Tenney, Radulescu, Catherine Lamb and others), plus composers
+and hand-curated playlists shared in the Xenharmonic Alliance Discord's #found-xen-music. The sources
 are in `ytm_classical/microtonal.py`. On top of that:
 
 - **A tuning must be named:** a search result is kept only when its title or album names a tuning other
