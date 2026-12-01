@@ -185,6 +185,35 @@ bass (Bill Evans and Jim Hall, Charlie Haden's duets), Jimmy Giuffre's and Paul 
 When something gets through anyway, add its title to `jazz-blocklist.txt`. Leftovers and removed tracks
 are kept in `~/.local/share/ytm-classical/jazz/` and `jazz-removed.json`.
 
+## Microtonal mode
+
+```sh
+.venv/bin/ytm-classical microtonal             # 5,000 tracks, saved as "Microtonal <date>"
+.venv/bin/ytm-classical microtonal --refill    # works the same way as fantasy --refill
+```
+
+Instrumental microtonal music with no drums, percussion or vocals. Most of the xenharmonic scene (Mike
+Battaglia's Lumatone videos, norokusi, Tapeworm Saga, Claudi Meneghin) is posted as YouTube videos rather
+than albums, so this mode searches videos and songs for tunings (19-EDO, 31-TET, just intonation,
+quarter-tone, Bohlen-Pierce and so on) as well as crawling albums of microtonal classical music (Haas,
+Hába, Wyschnegradsky, Ben Johnston, Scelsi, Tenney, Radulescu, Catherine Lamb and others). The sources
+are in `ytm_classical/microtonal.py`. On top of that:
+
+- **A tuning must be named:** a search result is kept only when its title or album names a tuning other
+  than 12-EDO, unless it comes from a channel that posts only microtonal music.
+- **No drums or percussion:** titles that mention drums, beats or beat-driven genres are left out, along
+  with artists whose music is beat-driven (Sevish, King Gizzard).
+- **Instrumental only:** titles and albums that mention singing, choirs, Vocaloid, masses or operas are
+  left out, along with singers (Jacob Collier, Zhea Erose).
+- **No maqam, raga or gamelan:** titles that mention maqam, oud, ney, raga and the like, titles in Arabic
+  or Devanagari script, and players of those traditions are left out.
+- **No lessons or junk:** tutorials, comparisons, healing frequencies, practice drones and loops are left
+  out.
+- **At most 50 tracks per artist** and 3 versions of a title.
+
+When something gets through anyway, add its title to `microtonal-blocklist.txt`. Leftovers and removed
+tracks are kept in `~/.local/share/ytm-classical/microtonal/`.
+
 ## How the uniqueness check works
 
 Each search result is turned into a *work identity* (`ytm_classical/works.py`):

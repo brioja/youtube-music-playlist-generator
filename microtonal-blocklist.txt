@@ -1,0 +1,3 @@
+# Microtonal mode: track titles to leave out (case-insensitive substring), for tracks with drums,
+# percussion, vocals or a heavy Arabic/Turkish/Persian sound whose titles and credits don't say so.
+# Add a line whenever one plays.

@@ -1,0 +1,244 @@
+"""Instrumental microtonal music with no drums or percussion.
+
+Two kinds of source:
+
+- Albums by microtonal classical composers and performers (Haas, Hába, Wyschnegradsky, Ben Johnston,
+  Scelsi, Blackwood, Tenney, Grisey, the 31-tone Fokker organ, ...), crawled like the jazz mode.
+- The xenharmonic scene, which lives in YouTube videos rather than albums (Lumatone Artist Series,
+  Mike Battaglia, Tapeworm Saga, norokusi, Luke Palmer, Claudi Meneghin, ...). These come from video
+  and song searches for tuning terms ("31edo", "19-TET", "just intonation", "Bohlen-Pierce"), and a
+  result only counts when its title or album names a tuning.
+
+Left out: drums and beat-driven genres (rock, dub, techno, chiptune, ...), vocals, talks and tutorials,
+healing-frequency drones, and Arabic, Turkish, Persian and Indian music, which microtonal searches
+otherwise fill up with. Anything that slips through goes in microtonal-blocklist.txt.
+"""
+
+from __future__ import annotations
+
+import re
+
+from .fantasy import AlbumGenerator, Mode, Track
+from .works import norm
+
+# (search query, text the album title or its artists must contain)
+SEEDS: tuple[tuple[str, str | tuple[str, ...]], ...] = (
+    ("Georg Friedrich Haas", "haas"),
+    ("Georg Friedrich Haas In Vain", "in vain"),
+    ("Georg Friedrich Haas string quartets", "haas"),
+    ("Georg Friedrich Haas Hommages", "haas"),
+    ("Alois Hába quarter-tone", "haba"),
+    ("Alois Hába string quartets", "haba"),
+    ("Ivan Wyschnegradsky", "wyschnegradsky"),
+    ("Ben Johnston string quartets Kepler Quartet", "johnston"),
+    ("Ben Johnston just intonation", "ben johnston"),
+    ("Giacinto Scelsi", "scelsi"),
+    ("Giacinto Scelsi string quartets", "scelsi"),
+    ("Easley Blackwood Microtonal Compositions", "blackwood"),
+    ("Acoustic Microtonal Budapest Scoring Orchestra", "microtonal"),
+    ("James Tenney", ("tenney", "james tenney:")),
+    ("James Tenney Harmonic Spaces", "harmonic spaces"),
+    ("Ezra Sims microtonal", "sims"),
+    ("Gérard Grisey", "grisey"),
+    ("Tristan Murail", "murail"),
+    ("Horatiu Radulescu", "radulescu"),
+    ("Catherine Lamb", "catherine lamb"),
+    ("Wolfgang von Schweinitz", "schweinitz"),
+    ("Ellen Fullman", "fullman"),
+    ("Phill Niblock", "niblock"),
+    ("Éliane Radigue", "radigue"),
+    ("Michael Harrison Revelation just intonation", ("revelation", "michael harrison")),
+    ("Michael Harrison just intonation piano", "michael harrison"),
+    ("Terry Riley The Harp of New Albion", "harp of new albion"),
+    ("Charles Ives quarter-tone pieces", "quarter"),
+    ("Johnny Reinhard American Festival of Microtonal Music", ("reinhard", "microtonal")),
+    ("Kraig Grady", "kraig grady"),
+    ("Klaus Lang", "klaus lang"),
+    ("Enno Poppe", "poppe"),
+    ("Aron Kallay Beyond 12", "kallay"),
+    ("Elisa Järvi quarter-tone piano", "quarter-tone"),
+    ("Sanae Yoshida My Microtonal Piano", "microtonal"),
+    ("Matt Choboter microtonal prepared piano", "choboter"),
+    ("Monroe Golden", "monroe golden"),
+    ("Mak Grgic Makrotonal Guitar", "makrotonal"),
+    ("Diamanda La Berge Dramm Violin Spaces", "violin spaces"),
+    ("Miroslav Beinhauer sixth-tone harmonium", "harmonium"),
+    ("Pulse Emitter Xenharmonic Passages", "xenharmonic"),
+    ("Stacy Fahrion Alien Dreamscapes in Just Intonation", "just intonation"),
+    ("Henk Badings 31-tone organ", ("badings", "31")),
+    ("Huygens-Fokker 31-tone organ", "fokker"),
+    ("Manfred Stahnke", "stahnke"),
+    ("Kyle Gann", "kyle gann"),
+    ("Microtonal Freedom compilation", "microtonal freedom"),
+    ("Microtonal piano", "microtonal"),
+    ("Microtonal guitar", "microtonal"),
+    ("Microtonal string quartet", "microtonal"),
+    ("Just intonation", "just intonation"),
+    ("Quarter-tone music", "quarter"),
+    ("Xenharmonic", "xenharmonic"),
+)
+
+# Video and song searches. A result is kept when its title or album names a tuning (TUNING), or when
+# it comes from a channel that only posts microtonal music (TRUSTED).
+QUERIES: tuple[str, ...] = (
+    *(f"{n}edo" for n in range(5, 73) if n != 12),
+    *(f"{n}-TET microtonal" for n in (7, 9, 10, 11, 13, 14, 15, 16, 17, 19, 22, 23, 24, 26, 29, 31, 34, 36,
+                                      41, 43, 46, 53, 72)),
+    *(f"microtonal {w}" for w in (
+        "", "piano", "guitar", "string quartet", "orchestra", "music", "improvisation", "cover", "jazz",
+        "classical", "etude", "prelude", "fugue", "sonata", "nocturne", "waltz", "ragtime", "lullaby",
+        "violin", "cello", "viola", "flute", "clarinet", "saxophone", "harp", "harpsichord", "organ",
+        "accordion", "synth", "ambient", "video game music", "film score", "chamber music", "symphony",
+        "Bach", "Chopin", "Debussy", "Satie")),
+    "but it's microtonal", "xenharmonic", "xenharmonic music", "Lumatone", "Lumatone Artist Series",
+    "Lumatone improvisation", "just intonation", "just intonation piano", "just intonation improvisation",
+    "just intonation guitar", "just intonation string quartet", "adaptive just intonation",
+    "quarter tone piano", "quarter-tone", "quarter tone guitar", "sixth-tone", "Bohlen-Pierce",
+    "meantone temperament", "porcupine temperament", "mavila", "harmonic series music", "hexany",
+    "Erv Wilson scale", "19 tone equal temperament", "31 tone equal temperament", "Huygens Fokker organ",
+    "31-tone organ", "Fokker organ", "retuned piano", "Wyschnegradsky", "norokusi",
+    "Hiroki Naito microtonal", "Tapeworm Saga", "YoVariable microtonal", "Mike Battaglia 31-EDO",
+    "Mike Battaglia Lumatone", "Luke Palmer 31edo", "Stephen Weigel 19-TET", "Seasons Of microtonal",
+    "euwbah 31edo", "Cam Taylor Lumatone", "Trebor Huang EDO", "Claudi Meneghin edo", "Xotla microtonal",
+    "Hexana xenharmonic", "Deister Orchestra edo", "Nick Vuci microtonal", "Matthew Sheeran microtonal",
+    "Easley Blackwood microtonal etude",
+    *(f"{n}-EDO" for n in (7, 10, 11, 13, 14, 15, 16, 17, 19, 22, 24, 26, 31, 34, 41, 53)),
+    *(f"{n} tet" for n in (5, 8, 12, 18, 20, 21, 25, 27, 28, 30, 32, 33, 35, 37, 38, 39, 40, 42, 44, 45)),
+    *(f"xenharmonic {w}" for w in ("piano", "guitar", "orchestra", "ambient", "classical", "improvisation")),
+    *(f"{w} microtonal" for w in ("fretless guitar", "Seaboard", "Tonal Plexus", "harmonium", "theremin",
+                                  "keyboard", "minimalism", "drone", "string trio", "wind quintet", "brass",
+                                  "trumpet", "horn", "bassoon", "oboe", "recorder", "double bass", "lute")),
+    *(f"{n}-EDO guitar" for n in (19, 22, 24, 31)),
+    "just intonation organ", "just intonation harp", "just intonation guitar improvisation",
+    "spectral music", "La Monte Young", "harmonic piano", "neji tuning", "temperament study",
+    "microtonal composition", "microtonal orchestral music", "microtonal string orchestra",
+    *(f"microtonal {w}" for w in ("suite", "canon", "chorale", "toccata", "fantasia", "variations", "miniature",
+                                  "minuet", "passacaglia", "chamber")),
+    *(f"EDO {w}" for w in ("music", "piano", "guitar", "organ", "harpsichord", "strings")),
+)
+
+# A tuning named in the title or album. 12edo/12-TET is ordinary tuning, so it doesn't count.
+_TWELVE = re.compile(r"\b12[ -]?(?:edo|tet|et)\b")
+TUNING = re.compile(
+    r"microton\w*|macroton\w*|xenharm\w*|xen\b|\b\d+[ -]?(?:edo|ed2|ed3|edt|ed\d/\d)\b|\b(?:\d\d+[ -]?|\d[ -])tet\b|"
+    r"\bedo[ -]?\d+\b|"
+    r"\b\d+[ -](?:tone|note|step)s?[ -](?:equal|temperament|scale|tuning|octave)|equal temperament|"
+    r"equal divisions?|just[ -]intonation|\bji\b|\blumatone\b|quarter[ -]?tones?|third[ -]tones?|"
+    r"sixth[ -]tones?|bohlen[ -]?pierce|meantone|\bporcupine\b|\bmavila\b|\bpajara\b|\borwell\b|"
+    r"harmonic series|\bhexany\b|\beikosany\b|\bwyschnegradsky|\bfokker\b|\bretuned\b|\b\d+[ -]limit\b|"
+    r"well[ -]tuned piano|\bekmelic|sonido 13|微分音"
+)
+TRUSTED = re.compile(
+    r"\b(norokusi|seasons of - microtonal music|lumatone keyboard|tapeworm saga|luke palmer|xotla|hexana|"
+    r"claudi meneghin)\b"
+)
+
+# Drums, percussion, and genres that almost always have a beat.
+_PERCUSSION = (
+    r"drums?|drummer|percussion\w*|conga\w*|bongos?|timbales?|vibes|vibraphone|marimba|xylophone|cajon|"
+    r"tabla|gamelan|steel ?pan|handpan|glockenspiel|timpani|metronome\w*|big band|"
+    r"rock|metal|math ?rock|prog|punk|grunge|dub|dubstep|techno|deep house|trance|edm|idm|drum ?(?:and|n|&) ?bass|"
+    r"dnb|breakbeat|breakcore|jungle|trap|hip ?hop|rap|beats?|lo-?fi|funk\w*|fusion|groove|dance music|disco|"
+    r"chiptune|8-?bit|synthwave|vaporwave|footwork|garage|electro|bossa|samba|reggae|ska|polka|marching band"
+)
+# Arabic, Turkish, Persian, Indian and Indonesian traditions, which microtonal searches pull in a lot of.
+_REGIONAL = (
+    r"maqam\w*|makam\w*|taqsim|taksim|taqasim|oud|qanun|kanun|ney|nay|saz|baglama|tanbur|tanbour|setar|"
+    r"santur|santoor|tar|kamancheh|kamanche|dastgah|avaz|radif|arab\w*|turk\w*|persian|iran\w*|egypt\w*|"
+    r"iraq\w*|syria\w*|leban\w*|middle eastern|oriental|sufi|dervish|mevlevi|hijaz|hicaz|bayati|rast|saba|"
+    r"nahawand|sikah|segah|kurdi|ajam|andalus\w*|belly ?dance|raga\w*|raag\w*|hindustani|carnatic|sitar|sarod|"
+    r"slendro|pelog|bollywood|flamenco|urfa\w*|klezmer|tanpura|tambura|tanpuri|shruti\w*|shehnai|bansuri|sarangi|"
+    r"veena|indian classical\w*|holistic\w*|psytrance"
+)
+_REGIONAL_SCRIPT = re.compile(r"[؀-ۿݐ-ݿऀ-ॿ]")  # Arabic/Persian, Devanagari
+_VOCAL = re.compile(
+    r"\b(vocals?|vocaloid|utau|sung|sings?|singing|singers?|lyrics?|choir|choral|chorus|a ?cappella|voices?|"
+    r"soprano|mezzo|alto solo|tenor|baritone|chant\w*|miku|galaco|teto|rap)\b"
+)
+_TALK = re.compile(
+    r"\b(tutorial|lessons?|explained|explain\w*|explanation|how to|what is|what are|theory|demo|demonstration|"
+    r"comparison|compared|versus|vs|review|unboxing|reaction|reacts?|podcast|lecture|interview|masterclass|"
+    r"workshop|talk|introduction to|guide|tips|learn\w*|shorts|ear training|sound check|soundcheck)\b|#shorts"
+)
+_JUNK = (
+    r"\d+ ?hz|solfeggio|binaural|singing bowls?|healing|chakra|reiki|asmr|slowed|reverb|sped up|nightcore|"
+    r"8d audio|ringtone|karaoke|backing tracks?|play-?along|drones? for practice|for practice|sleep\w*|"
+    r"\d+ hours?|1 hour|loop(?:ed)?|remix\w*|live coding|king gizzard|biptunia|"
+    r"improve your intonation|intonation practice|tuning drone|tuning note|"
+    r"(?:major|minor) chord \d+"
+)
+_TITLE_OUT = re.compile(rf"\b({_PERCUSSION}|{_REGIONAL}|{_JUNK})\b")
+_JUNK_ALBUM = re.compile(rf"\b({_PERCUSSION}|{_REGIONAL}|{_JUNK}|vocal\w*|songs? of|lieder|mass|opera|cantata)\b")
+# Performers who are mostly drums, vocals or maqam, and channels that are mostly talk.
+_BAD_ARTIST = re.compile(
+    r"\b(king gizzard|sevish|biptunia|mercury tree|elaine walker|zia|angine de poitrine|jacob collier|"
+    r"zhea erose|zheanna erose|alireza arefmehr|saman samadi|tolgahan|ozan yarman|harry partch|partch|"
+    r"gate 5 ensemble|david bennett|adam neely|8-bit music theory|music theory|tera mangala|"
+    r"radio tidaltail|reverbwrld|the quarter tone improvisor|kiss lorinc|tachy bunker|"
+    r"mononeon|leo masliah|ugras durmus|electronic and deep origin|webber/morris|the wise musician|el poder del barrio|john cage|anouar brahem|rabih abou-khalil|dhafer youssef|kayhan kalhor|hossein alizadeh|munir bashir)\b"
+)
+
+MIN_S, MAX_S = 120, 30 * 60
+
+
+def names_tuning(text: str) -> bool:
+    return bool(TUNING.search(_TWELVE.sub("", norm(text))))
+
+
+def rejected(title: str, blocklist=()) -> str | None:
+    t = norm(title)
+    if any(b and b in t for b in blocklist):
+        return "blocklist"
+    if _REGIONAL_SCRIPT.search(title):
+        return "regional"
+    if _VOCAL.search(t) and "instrumental" not in t:
+        return "vocal"
+    if _TALK.search(t):
+        return "talk"
+    m = _TITLE_OUT.search(t)
+    if m:
+        word = m.group(1)
+        if re.fullmatch(_REGIONAL, word):
+            return "regional"
+        if re.fullmatch(_JUNK, word):
+            return "junk"
+        return "percussion"
+    return None
+
+
+MICROTONAL = Mode(SEEDS, (), rejected, _JUNK_ALBUM, _BAD_ARTIST, min_s=MIN_S, max_s=MAX_S, max_per_title=3,
+                  max_per_artist=50)
+
+
+class MicrotonalGenerator(AlbumGenerator):
+    def __init__(self, ytmusic, *, queries=None, **kw):
+        super().__init__(ytmusic, MICROTONAL, **kw)
+        self.queries = QUERIES if queries is None else queries
+        # AlbumGenerator searches song_seeds through _songs; each query here is one such seed.
+        self.song_seeds = tuple((q, None) for q in self.queries)
+
+    def _songs(self, seed) -> list[Track]:
+        query, _ = seed
+        results = []
+        for flt in ("videos", "songs"):  # the xenharmonic scene is mostly videos
+            try:
+                results += self.yt.search(query, filter=flt, limit=100)
+            except Exception as e:  # one bad query shouldn't sink a 5,000-track run
+                self.log.append(f"search '{query}' ({flt}) failed: {e}")
+        out = []
+        m = self.mode
+        for r in results:
+            title = r.get("title") or ""
+            album = (r.get("album") or {}).get("name") or ""
+            artist = ((r.get("artists") or [{}])[0]).get("name") or ""
+            artists = norm(" ".join(x.get("name") or "" for x in r.get("artists") or []))
+            secs = int(r.get("duration_seconds") or 0)
+            if not r.get("videoId") or not m.min_s <= secs <= m.max_s:
+                continue
+            if not (names_tuning(f"{title} {album}") or TRUSTED.search(artists)):
+                continue
+            if m.junk_album.search(norm(album)) or m.bad_artist.search(artists):
+                self.log.append(f"skip (album or artist {artist}): {title} — {album}")
+                continue
+            out.append(Track(r["videoId"], title, artist, album, secs))
+        return out

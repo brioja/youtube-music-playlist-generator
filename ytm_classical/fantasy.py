@@ -169,6 +169,7 @@ class Mode:
     min_s: int = MIN_S
     max_s: int = MAX_S
     max_per_title: int | None = None  # versions of one tune by different artists (None = any number)
+    max_per_artist: int | None = None  # tracks by one artist (None = any number)
 
     def unwanted(self, t: Track, blocklist=()) -> str | None:
         """Why a track (already in a playlist or kept as a leftover) no longer passes the filters."""
@@ -303,6 +304,15 @@ class AlbumGenerator:
                 if per_title[t.tune] <= self.mode.max_per_title:
                     capped.append(t)
             reasons["same tune too often"] = len(kept) - len(capped)
+            kept = capped
+        if self.mode.max_per_artist:
+            per_artist = Counter(norm(t.artist) for t in exclude)
+            capped = []
+            for t in kept:
+                per_artist[norm(t.artist)] += 1
+                if per_artist[norm(t.artist)] <= self.mode.max_per_artist:
+                    capped.append(t)
+            reasons["same artist too often"] = len(kept) - len(capped)
             kept = capped
         print(f"  … {len(kept)} tracks kept; skipped "
               + ", ".join(f"{n} {why}" for why, n in sorted(reasons.items())), file=sys.stderr, flush=True)

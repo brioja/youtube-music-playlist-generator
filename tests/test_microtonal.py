@@ -1,0 +1,70 @@
+import random
+
+from ytm_classical.fantasy import Track
+from ytm_classical.microtonal import MICROTONAL, MicrotonalGenerator, names_tuning, rejected
+
+
+def test_titles_must_name_a_tuning_other_than_12edo():
+    assert names_tuning("Mike Battaglia | Infant Eyes [Wayne Shorter] (31-EDO, Lumatone)")
+    assert names_tuning("Misty (19-TET transcription)")
+    assert names_tuning("Pure Shades of Feeling | AJI (Adaptive Just Intonation)")
+    assert names_tuning("String Quartet No. 10 in Sixth-tone System, Op. 80")
+    assert not names_tuning("Comparison of chords in 12edo")
+    assert not names_tuning("Vinicius Chagas 5tet tributo")  # a jazz quintet, not 5-TET
+
+
+def test_rejects_drums_vocals_talk_and_maqam():
+    assert rejected("Microtonal Acid Dub, Pt. 4") == "percussion"
+    assert rejected("Heavy Microtonal Math Rock Odyssey") == "percussion"
+    assert rejected("Cross Lights feat. galaco (53EDO)") == "vocal"
+    assert rejected("Fabio Costa: for Orchestra & Alto Solo | 31-ED2") == "vocal"
+    assert rejected("Microtonal guitar tutorial: what is 24edo?") == "talk"
+    assert rejected("Ney taksim in 24-TET") == "regional"
+    assert rejected("Olive Flamenco (11 EDO)") == "regional"
+    assert rejected("Male tanpura drone in A (just intonation)") == "regional"
+    assert rejected("Strange Shruti Microtonal Drone #shrutibox") == "regional"
+    assert rejected("موسيقى 24edo") == "regional"
+    assert rejected("Singing Bowls 704 Hz") == "vocal" or rejected("Singing Bowls 704 Hz") == "junk"
+    assert rejected("Ab Major Chord 443 - Just Intonation IMPROVE YOUR INTONATION!") == "junk"
+
+
+def test_keeps_the_seed_tracks():
+    for t in ("Mike Battaglia - \"House of the Rising Sun\" (Full Performance, 31-EDO, Lumatone Artist Series)",
+              "Practicing 15edo", "Prelude no. __ in 15edo for microtonal piano",
+              "Hiroki Naito - Serenade for Harp and Strings (24 tone microtonal music/24EDO)",
+              "Chopin \"Waterfall\" Etude Op. 10, No. 1 but it's Microtonal (31-EDO, 31-TET)",
+              "Microtonal Fantasy"):
+        assert rejected(t) is None, t
+
+
+def test_unwanted_checks_artist():
+    assert MICROTONAL.unwanted(Track("a", "Gleam", "Sevish", "Harmony Hacker", 240)) == "album"
+    assert MICROTONAL.unwanted(Track("b", "Many Paths (31edo)", "Luke Palmer", "", 240)) is None
+
+
+class FakeYT:
+    def __init__(self, results):
+        self.results = results
+
+    def search(self, query, filter, limit):
+        return self.results if filter == "videos" else []
+
+
+def video(vid, title, artist, secs=200):
+    return {"videoId": vid, "title": title, "artists": [{"name": artist}], "duration_seconds": secs}
+
+
+def test_video_search_needs_a_tuning_or_a_trusted_channel():
+    yt = FakeYT([video("1", "Lullaby and Dream (31 edo)", "Luke Palmer"),
+                 video("2", "Heart and Soul", "Luke Palmer"),  # trusted channel
+                 video("3", "Heart and Soul", "Some Pianist"),  # no tuning named
+                 video("4", "Rhythm of the Night (31edo)", "King Gizzard & The Lizard Wizard")])
+    gen = MicrotonalGenerator(yt, rng=random.Random(0), seeds=[], queries=["31edo"])
+    assert sorted(t.video_id for t in gen.generate(10)) == ["1", "2"]
+
+
+def test_one_artist_is_capped():
+    yt = FakeYT([video(str(i), f"Fugue {i} in 31edo", "Claudi Meneghin") for i in range(80)])
+    gen = MicrotonalGenerator(yt, rng=random.Random(0), seeds=[], queries=["31edo"])
+    assert len(gen.generate(100)) == MICROTONAL.max_per_artist
+
