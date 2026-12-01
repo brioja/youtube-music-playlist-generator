@@ -31,14 +31,18 @@ _NAME_INDEX: list[tuple[str, Composer]] = sorted(
 )
 
 
-def find_composer(title: str, artists: list[str]) -> Composer | None:
+def find_composer(title: str, artists: list[str], album: str = "") -> Composer | None:
     """Composer credited in the artist list (how labels tag classical), else a 'Surname:' title prefix."""
     # Exact credits first: ensembles named after a composer ("Alban Berg Quartett", "Borodin
     # Quartet") play other composers' music.
     names = [norm(a) for a in artists]
-    for name, composer in _NAME_INDEX:
-        if name in names:
-            return composer
+    credited = [_NAMES[n] for n in names if n in _NAMES]
+    if credited:
+        # A conductor or pianist who also composed ("Leonard Bernstein, New York Philharmonic, Arthur
+        # Honegger"): the composer is the one the title or album names, else the last credited.
+        text = norm(f"{title} {album}")
+        named = [c for c in credited if re.search(rf"\b{re.escape(norm(c.surname))}\b", text)]
+        return (named or credited)[-1]
     for a in names:
         for name, composer in _NAME_INDEX:
             if len(name) > 8 and name in a:
@@ -54,11 +58,20 @@ def find_composer(title: str, artists: list[str]) -> Composer | None:
     return None
 
 
+_NAMES = dict(_NAME_INDEX)
+
+
+def composer_credits(artists: list[str]) -> int:
+    """How many different composers the artist list credits."""
+    return len({_NAMES[n].name for n in map(norm, artists) if n in _NAMES})
+
+
 # ---------------------------------------------------------------- catalogue numbers
 
 _OPUS = re.compile(r"\bop(?:us)?\.?\s*(\d+)[a-z]?(?:\s*(?:/|[,:]?\s*(?:no|nr|n°)\.?)\s*(\d+))?")
+# Not after "43:" / "VIIf: ": that's the number inside another catalogue (TWV 43:D1), not Schubert's D.
 _CATALOGUE = re.compile(
-    r"\b(bwv|buxwv|hwv|rv|twv|wab|mwv|zwv|trv|fwv|woo|wq|sv|kv|k|d|s|l|b|m|z|h|c|p|fp|sz|bb|jw|jb|hob)\.?\s*"
+    r"(?<![:/])(?<![:/] )\b(bwv|buxwv|hwv|rv|twv|wab|mwv|zwv|trv|fwv|woo|wq|sv|kv|k|d|s|l|b|m|z|h|c|p|fp|sz|bb|jw|jb|hob)\.?\s*"
     r"(?:([ivxl]+[a-z]?)\s*[:./]\s*)?(\d+)(?:[a-z]\b)?(?:\s*(?:/|[,:]?\s*(?:no|nr|n°)\.?)\s*(\d+))?"
 )
 # For cleaning titles: the catalogue number and a "/N" suffix, but not a "No. N" (that stays as the work number)
@@ -163,7 +176,7 @@ class WorkId:
 
 
 def work_id(title: str, artists: list[str], album: str = "") -> WorkId | None:
-    composer = find_composer(title, artists)
+    composer = find_composer(title, artists, album)
     if composer is None:
         return None
     wt = work_title(title, composer)
@@ -276,3 +289,69 @@ def same_work(a: WorkId, b: WorkId, threshold: float = 0.82) -> bool:
 def title_stem(title: str) -> str:
     """Composer-independent stem for the blocklist and for tracks with no known composer."""
     return " ".join(_tokens(work_title(title, None)))
+
+
+# ---------------------------------------------------------------- strict duplicates
+
+# Catalogues of one composer's works, so a shared number is the same piece even when a label credits
+# someone else (Mozart's K. 622 filed under Haydn). Opus numbers aren't; K is also Scarlatti's
+# Kirkpatrick numbering, so the form words have to agree too.
+_PERSONAL = {"bwv", "buxwv", "hwv", "rv", "twv", "wab", "mwv", "zwv", "trv", "fwv", "wq", "k", "hob", "sz",
+             "jw", "d", "woo", "z"}
+
+
+def _forms(w: WorkId) -> set[str]:
+    return {t for t in _tokens(w.title) if t in _GENERIC}
+
+
+def duplicate(a: WorkId, b: WorkId) -> bool:
+    """The same piece twice, strictly enough to remove one without asking.
+
+    `same_work` leans towards "same" (one pick per opus); this needs the same catalogue number, or the
+    same title when neither has one, so two Nocturnes of Op. 9 are not duplicates here.
+    """
+    if a.numbers and b.numbers and a.numbers != b.numbers:
+        return False
+    if a.key and b.key and a.key != b.key:
+        return False
+    shared = a.catalogue & b.catalogue
+    if a.composer != b.composer:
+        # Two composers' numbers on one track is a transcription ("BWV 972 (After RV 230)"): its own work.
+        if any(len({_kind(x) for x in w.catalogue} & _PERSONAL) > 1 for w in (a, b)):
+            return False
+        return any(_kind(x) in _PERSONAL for x in shared) and bool(_forms(a) & _forms(b))
+    if shared:
+        return True
+    if a.catalogue and b.catalogue:
+        return False
+    ta, tb = _tokens(a.title), _tokens(b.title)
+    return bool(ta) and ta == tb and bool(_names(ta) or a.numbers)
+
+
+class WorkIndex:
+    """Works seen so far, looked up by catalogue number and title, for fast `duplicate` checks."""
+
+    def __init__(self, works=()):
+        self._by_key: dict[tuple, list[WorkId]] = {}
+        for w in works:
+            self.add(w)
+
+    @staticmethod
+    def _keys(w: WorkId):
+        for c in w.catalogue:
+            yield w.composer, c
+            if _kind(c) in _PERSONAL:
+                yield "*", c
+        yield w.composer, tuple(_tokens(w.title))
+
+    def add(self, w: WorkId) -> None:
+        for k in set(self._keys(w)):
+            self._by_key.setdefault(k, []).append(w)
+
+    def find(self, w: WorkId) -> WorkId | None:
+        """A work already added that `w` duplicates, if any."""
+        for k in self._keys(w):
+            for other in self._by_key.get(k, ()):
+                if duplicate(w, other):
+                    return other
+        return None

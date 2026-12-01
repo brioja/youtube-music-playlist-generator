@@ -16,14 +16,32 @@ from pathlib import Path
 import requests
 
 from .composers import COMPOSERS, Composer
-from .works import WorkId, norm, same_work, title_stem, work_id
+from .works import WorkId, WorkIndex, composer_credits, norm, same_work, title_stem, work_id
 
 # Crossover, "relaxing classics" and cover filler that crowds out real recordings.
 _JUNK = re.compile(
     r"\b(tribute|originally performed|orchestral version|piano version|guitar version|lo-?fi|remix|"
     r"8d|relax\w*|sleep\w*|meditat\w*|study|yoga|spa|chill\w*|karaoke|ringtone|cover|instrumental version|"
-    r"backing track|mashup)\b"
+    r"backing track|mashup|ballet class|bab(?:y|ies)|infants?|for kids|positive thinking|happy mood|wellbeing)\b"
 )
+# Talk, not music: these titles sit on real albums ("Symphonies Nos. 1-9 & Interviews").
+_SPOKEN = re.compile(r"\b(interviews?|in conversation|remarks|commentary|spoken introduction)\b")
+# A choir or singers credited as their own artist (an "Orchestra and Chorus of ..." also plays overtures).
+_CHOIR = re.compile(r"\b(\w*(?:knaben|rundfunk|kammer|kinder|jugend|madchen|frauen|manner|dom))?chor\b|"
+                    r"\b(choir|chorus|chorale|choeur|coro|kor|koor|singers|vocal\w*|voices|sangerknaben|soprano|"
+                    r"mezzo|tenor|baritone|countertenor)\b")
+_ORCHESTRA = re.compile(r"orchest|orquest|orkest|philharm|symphon|sinfon")
+
+
+def choir_artist(name: str) -> bool:
+    n = norm(name)
+    return bool(_CHOIR.search(n)) and not _ORCHESTRA.search(n)
+
+
+# Three composers credited on one track: library filler ("COB, Tchaikovsky, Debussy, Vivaldi"). Two is
+# often a conductor or performer who also composed (Bernstein conducting Gershwin), so that's allowed.
+def filler(artists: list[str]) -> bool:
+    return composer_credits(artists) >= 3
 
 
 # Searched for every composer once their own forms run out (only big playlists get this far).
@@ -157,7 +175,9 @@ def to_track(result: dict) -> Track | None:
     album = (result.get("album") or {}).get("name") or ""
     if not vid or result.get("isAvailable") is False:
         return None
-    if _JUNK.search(norm(" ".join([title, album, *artists]))):
+    if _JUNK.search(norm(" ".join([title, album, *artists]))) or _SPOKEN.search(norm(title)):
+        return None
+    if filler(artists):
         return None
     w = work_id(title, artists, album)
     if w is None:  # no recognisable composer: crossover / folk tune / generic "classical" channel
@@ -205,6 +225,8 @@ class Generator:
         self.solo_piano = solo_piano
 
     def _blocked(self, t: Track) -> str | None:
+        if self.instrumental and any(choir_artist(a) for a in t.artists):
+            return "choir or singer credited"
         stem = title_stem(t.title)
         for b in self.blocklist:
             if b and b in stem:
@@ -278,6 +300,7 @@ class Generator:
 
     def generate(self, size: int) -> list[Track]:
         chosen: list[Track] = []
+        seen = WorkIndex()  # catches one piece filed under two composers (Mozart's K. 622 "by Haydn")
         per_comp: dict[str, int] = {}
         # Asking for more works than the per-composer cap allows raises the cap (with headroom for
         # composers whose catalogue runs dry).
@@ -306,7 +329,7 @@ class Generator:
             for g in groups:
                 if per_comp.get(composer.name, 0) >= cap or len(chosen) >= size:
                     break
-                if any(same_work(g[0].work, c.work) for c in chosen):
+                if any(same_work(g[0].work, c.work) for c in chosen) or seen.find(g[0].work):
                     continue
                 g.sort(key=movement_rank)
                 pick = next((t for t in g if not self._blocked(t)), None)
@@ -316,6 +339,7 @@ class Generator:
                 if len(g) > 1:
                     self.log.append(f"{pick.work.label}: kept 1 of {len(g)} performances/movements")
                 chosen.append(pick)
+                seen.add(pick.work)
                 per_comp[composer.name] = per_comp.get(composer.name, 0) + 1
         self.rng.shuffle(chosen)
         return chosen
@@ -362,6 +386,7 @@ class Generator:
         need = size - len(kept)
         cap = max(self.per_composer, math.ceil(2 * size / len(self.pool)))
         by_composer: dict[str, list[WorkId]] = {}
+        seen = WorkIndex(t.work for t in kept)
         for t in kept:
             by_composer.setdefault(t.work.composer, []).append(t.work)
         add: list[Track] = []
@@ -369,8 +394,9 @@ class Generator:
             if len(add) >= need:
                 break
             works = by_composer.setdefault(t.work.composer, [])
-            if len(works) >= cap or any(same_work(t.work, w) for w in works):
+            if len(works) >= cap or any(same_work(t.work, w) for w in works) or seen.find(t.work):
                 continue
             works.append(t.work)
+            seen.add(t.work)
             add.append(t)
         return remove, add

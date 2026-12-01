@@ -104,3 +104,25 @@ def test_imported_composers_search_only_their_own_works():
 def test_ensemble_named_after_a_composer_is_not_the_composer():
     from ytm_classical.works import find_composer
     assert find_composer("Quartet in G", ["Alban Berg Quartett", "Joseph Haydn"]).name == "Joseph Haydn"
+
+
+def test_filler_choirs_and_talk_are_dropped():
+    from ytm_classical.generator import choir_artist, to_track
+
+    def result(title, *artists, album=""):
+        return {"videoId": "v", "title": title, "artists": [{"name": a} for a in artists],
+                "album": {"name": album}, "duration_seconds": 300}
+
+    assert to_track(result("Minuet of the Silver Moon", "COB", "Pyotr Ilyich Tchaikovsky", "Claude Debussy",
+                           "Antonio Vivaldi")) is None
+    assert to_track(result("An American in Paris", "Leonard Bernstein", "George Gershwin")) is not None
+    assert to_track(result("Howard Hanson's After-Concert Remarks", "Howard Hanson")) is None
+    assert to_track(result("Symphony No. 1 in C Minor, Op. 68: I. Un poco sostenuto",
+                           "Classical Ballet Music Academy", "Johannes Brahms",
+                           album="Classical Ballet Class Music")) is None
+    assert choir_artist("Windsbacher Knabenchor") and choir_artist("Kenneth Jewell Chorale")
+    assert not choir_artist("Orchestra and Chorus of Covent Garden") and not choir_artist("Anchor Ensemble")
+    gen = Generator(FakeYT(), instrumental=True)
+    t = to_track(result("Szymanowski: Symphony No. 3, Op. 27: I. Moderato", "Kenneth Jewell Chorale",
+                        "Detroit Symphony Orchestra", "Karol Szymanowski"))
+    assert gen._blocked(t) == "choir or singer credited"

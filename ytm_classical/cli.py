@@ -19,6 +19,7 @@ from .fantasy import FantasyGenerator
 from .jazz import JazzGenerator
 from .microtonal import MicrotonalGenerator
 from .generator import Generator, History, to_track
+from .works import WorkIndex, work_id
 
 DATA_DIR = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share")) / "ytm-classical"
 PROJECT_DIR = Path(__file__).resolve().parent.parent
@@ -336,10 +337,35 @@ def album_refill(yt: YTMusic, mode: AlbumMode, gen, pid: str, size: int, blockli
     return 0
 
 
+def _repeated_works(entries: list[dict]) -> list[dict]:
+    """Entries that are a piece already in the playlist (`works.duplicate`); of each piece the longest
+    recording stays, so a whole symphony beats one movement of it."""
+    seen, repeats = WorkIndex(), []
+    for t in sorted(entries, key=lambda t: -int(t.get("duration_seconds") or 0)):
+        artists = [a["name"] for a in t.get("artists") or [] if a.get("name")]
+        w = work_id(t.get("title") or "", artists, (t.get("album") or {}).get("name") or "")
+        if w is None:
+            continue
+        if seen.find(w):
+            repeats.append(t)
+        else:
+            seen.add(w)
+    return repeats
+
+
 def classical_refill(yt: YTMusic, gen: Generator, pid: str, size: int) -> int:
-    entries, extra = _playlist_entries(yt, pid)
+    entries, extra, hidden = _playlist_entries(yt, pid)
     if not _remove_entries(yt, pid, extra, "duplicate(s)"):
         return 1
+    repeats = _repeated_works(entries)
+    if not _remove_entries(yt, pid, repeats, "repeat(s) of a piece already in the playlist, keeping the longest"):
+        return 1
+    gone = {id(t) for t in repeats}
+    entries = [t for t in entries if id(t) not in gone]
+    if hidden:
+        print(f"{hidden} track(s) in the playlist aren't listed by YouTube; counting them toward the size.",
+              file=sys.stderr)
+    size = min(size, MAX_PLAYLIST) - hidden
     current = [(t["videoId"], f"{t.get('title') or ''} {(t.get('album') or {}).get('name') or ''}")
                for t in entries]
     print(f"{len(current)} tracks in the playlist; searching for what passes the filters…", file=sys.stderr)

@@ -34,3 +34,27 @@ def test_chrome_cookie_files_newest_first_and_network_dir(tmp_path, monkeypatch)
     os.utime(old, (1, 1))
     monkeypatch.setattr(cli, "CHROME_DIRS", [(chrome, "chrome"), (chromium, "chromium")])
     assert cli._chrome_cookie_files(None) == [(new, "chromium"), (old, "chrome")]
+
+
+def test_unlisted_playlist_entries_count_toward_the_cap():
+    from ytm_classical.cli import _playlist_entries
+
+    class YT:
+        def get_playlist(self, pid, limit):
+            return {"trackCount": 5, "tracks": [{"videoId": "a"}, {"videoId": "b"}, {"videoId": "a"}]}
+
+    keep, extra, hidden = _playlist_entries(YT(), "p")
+    assert [t["videoId"] for t in keep] == ["a", "b"] and len(extra) == 1 and hidden == 2
+
+
+def test_repeated_works_keep_the_longest_recording():
+    from ytm_classical.cli import _repeated_works
+
+    def entry(vid, title, secs, *artists):
+        return {"videoId": vid, "title": title, "duration_seconds": secs,
+                "artists": [{"name": a} for a in artists], "album": None}
+
+    entries = [entry("a", "Symphony No. 7 in E Major, WAB 107: III. Scherzo", 600, "Anton Bruckner"),
+               entry("b", "Symphony No. 7 in E Major, WAB 107: I. Allegro moderato", 1300, "Anton Bruckner"),
+               entry("c", "Symphony No. 8 in C Minor, WAB 108: I. Allegro moderato", 900, "Anton Bruckner")]
+    assert [t["videoId"] for t in _repeated_works(entries)] == ["a"]

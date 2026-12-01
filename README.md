@@ -110,9 +110,23 @@ a tempo marking. It leaves out composers known only for vocal music, such as Pal
 `--refill PLAYLIST_ID` cleans up an existing playlist:
 
 1. It removes every track that fails the filters.
-2. It adds new works until the playlist has `-n` tracks.
+2. It removes repeat recordings of the same piece, keeping the longest one.
+3. It adds new works until the playlist has `-n` tracks.
 
 A new work is never the same work as a track that's already in the playlist.
+
+Two recordings count as the same piece when they share a catalogue number (Op. 9 No. 2, BWV 1046, K. 622,
+D. 759), or, when neither has one, the same title. Numbers that belong to one composer (BWV, K., HWV, RV
+and so on) also match a copy credited to the wrong composer. A transcription that names both catalogues,
+such as BWV 972 after RV 230, is its own piece.
+
+Every mode also leaves out:
+
+- tracks crediting three or more composers, which is how compilation filler shows up;
+- interviews and "in conversation" tracks;
+- baby, ballet-class and wellbeing compilations;
+- with `--instrumental`, tracks with a choir or singer in the artist field. This also catches some
+  instrumental pieces recorded on a choral album, such as Pärt's *Trivium*.
 
 ## Fantasy reading mode
 

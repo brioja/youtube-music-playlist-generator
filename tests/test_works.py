@@ -192,3 +192,28 @@ def test_fifth_live_run_duplicates():
     assert to_track(r) is None
     r = {"videoId": "x", "title": "Debussy: Suite bergamasque, CD 82: I. Prélude", "artists": [{"name": "Claude Debussy"}]}
     assert to_track(r) is not None
+
+
+def test_strict_duplicates():
+    from ytm_classical.works import WorkIndex, duplicate, find_composer
+
+    # A conductor who also composed isn't the composer when the album names the real one.
+    assert find_composer("Rugby, H.67", ["Leonard Bernstein", "New York Philharmonic Orchestra", "Arthur Honegger"],
+                         "Hindemith: Symphonic Metamorphoses - Honegger: Pacific 231").name == "Arthur Honegger"
+    rugby = [work_id("Rugby, H.67", ["Leonard Bernstein", "New York Philharmonic Orchestra", "Arthur Honegger"],
+                     "Honegger: Pacific 231"),
+             work_id("Rugby, H. 67: II. Allegro - Allegro vivace", ["Orchestre de la Suisse Romande", "Arthur Honegger"])]
+    assert duplicate(*rugby)
+    # The same piece filed under the wrong composer: a composer's own catalogue still matches.
+    assert duplicate(wid("Clarinet Concerto in A Major, K. 622: II. Adagio", "Joseph Haydn", "Nirdoff Kumidael"),
+                     wid("Clarinet Concerto in A Major, K. 622: I. Allegro", "Sabine Meyer", "Wolfgang Amadeus Mozart"))
+    # Not duplicates: two pieces of one opus, a shared number in another catalogue, a transcription.
+    assert not duplicate(wid("Nocturne in E-Flat Major, Op. 9 No. 2", "Frédéric Chopin"),
+                         wid("Nocturne in B-Flat Minor, Op. 9 No. 1", "Frédéric Chopin"))
+    assert not duplicate(wid("Keyboard Sonata in F Minor, K. 466", "Domenico Scarlatti"),
+                         wid("Piano Concerto No. 20 in D Minor, K. 466: I. Allegro", "Wolfgang Amadeus Mozart"))
+    assert "d1" not in catalogue_ids("Concerto à 4 in D Major, TWV 43:D1: I. Allegro")
+    assert not duplicate(wid("Concerto in D Major, BWV 972 (After RV 230): III. Allegro", "Johann Sebastian Bach"),
+                         wid("Concerto grosso in D, Op. 3/9, RV 230: 2. Larghetto", "Antonio Vivaldi"))
+    idx = WorkIndex([rugby[0]])
+    assert idx.find(rugby[1]) is rugby[0]
