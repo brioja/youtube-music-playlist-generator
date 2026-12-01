@@ -103,3 +103,23 @@ def test_ancient_greek_tunings_count():
     assert names_tuning("Meditation in Archytas Soft Lydian Diatonic")
     assert names_tuning("Hans-André Stamm Pavane on the Enharmonic Tetrachord")
     assert names_tuning("Septimal Harmony: Next Girl")
+
+
+def test_drone_music_is_out_but_a_melody_over_a_drone_is_not():
+    assert rejected("Harmonium #1") == "drone"
+    assert rejected("Swell Piece #2") == "drone"
+    assert rejected("FORERUNNER II | Microtonal Drone (14-Minute One-Take)") == "drone"
+    assert rejected("End Permian (47-Limit JI microtonal dark ambient)") == "drone"
+    assert rejected("50-equal Luma: some contrapuntal ideas over a drone on A") is None
+    assert rejected("Lumatone Improvisation in 7-limit just intonation tuning with sine tone drone.") is None
+    assert rejected("64 Studies for 6 Harps: Study No. 1") is None
+
+
+def test_drone_albums_and_composers_are_pruned():
+    harmonium = Track("v1", "Harmonium #1", "Scordatura Ensemble", "James Tenney: Harmonium", 633)
+    postal = Track("v2", "Koan", "Barton Workshop", "James Tenney: Postal Pieces", 600)
+    niblock = Track("v3", "Unmounted Two", "Phill Niblock", "Touch Five", 900)
+    radigue = Track("v4", "Occam IV", "Éliane Radigue", "Occam Ocean", 1200)
+    harps = Track("v5", "Study No. 1", "Ensemble", "James Tenney: 64 Studies for 6 Harps", 300)
+    assert all(MICROTONAL.unwanted(t) for t in (harmonium, postal, niblock, radigue))
+    assert MICROTONAL.unwanted(harps) is None

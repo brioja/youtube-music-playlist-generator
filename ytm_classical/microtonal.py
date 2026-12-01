@@ -44,9 +44,6 @@ SEEDS: tuple[tuple[str, str | tuple[str, ...]], ...] = (
     ("Horatiu Radulescu", "radulescu"),
     ("Catherine Lamb", "catherine lamb"),
     ("Wolfgang von Schweinitz", "schweinitz"),
-    ("Ellen Fullman", "fullman"),
-    ("Phill Niblock", "niblock"),
-    ("Éliane Radigue", "radigue"),
     ("Michael Harrison Revelation just intonation", ("revelation", "michael harrison")),
     ("Michael Harrison just intonation piano", "michael harrison"),
     ("Terry Riley The Harp of New Albion", "harp of new albion"),
@@ -106,11 +103,11 @@ QUERIES: tuple[str, ...] = (
     *(f"{n}-TET" for n in (5, 8, 18, 20, 21, 25, 27, 28, 30, 32, 33, 35, 37, 38, 39, 40, 42, 44, 45)),
     *(f"xenharmonic {w}" for w in ("piano", "guitar", "orchestra", "ambient", "classical", "improvisation")),
     *(f"{w} microtonal" for w in ("fretless guitar", "Seaboard", "Tonal Plexus", "harmonium", "theremin",
-                                  "keyboard", "minimalism", "drone", "string trio", "wind quintet", "brass",
+                                  "keyboard", "minimalism", "string trio", "wind quintet", "brass",
                                   "trumpet", "horn", "bassoon", "oboe", "recorder", "double bass", "lute")),
     *(f"{n}-EDO guitar" for n in (19, 22, 24, 31)),
     "just intonation organ", "just intonation harp", "just intonation guitar improvisation",
-    "spectral music", "La Monte Young", "harmonic piano", "neji tuning", "temperament study",
+    "spectral music", "harmonic piano", "neji tuning", "temperament study",
     "microtonal composition", "microtonal orchestral music", "microtonal string orchestra",
     *(f"microtonal {w}" for w in ("suite", "canon", "chorale", "toccata", "fantasia", "variations", "miniature",
                                   "minuet", "passacaglia", "chamber")),
@@ -190,11 +187,16 @@ _JUNK = (
     r"improve your intonation|intonation practice|tuning drone|tuning note|"
     r"(?:major|minor) chord \d+|tet festival\w*"
 )
+# Drone music: one sustained sound for the whole piece (Tenney's Harmonium and Swell Pieces, Niblock,
+# Radigue, Fullman, "microtonal dark ambient"). A melody played over a drone is fine.
+_DRONE = re.compile(r"\b(\w*drones?|droning|swell piece|harmonium #?\d+|dark (?:\w+ )?ambient)\b")
+_OVER_DRONE = re.compile(r"\b(?:over|around) a drone\b|\bwith (?:[\w-]+ ){0,3}drones?\b")
+_DRONE_ALBUM = r"drones?|dark ambient|james tenney: harmonium|postal pieces"
 _TITLE_OUT = re.compile(rf"\b({_PERCUSSION}|{_REGIONAL}|{_JUNK})\b")
-_JUNK_ALBUM = re.compile(rf"\b({_PERCUSSION}|{_REGIONAL}|{_JUNK}|vocal\w*|songs? of|lieder|mass|opera|cantata)\b")
-# Performers who are mostly drums, vocals or maqam, and channels that are mostly talk.
+_JUNK_ALBUM = re.compile(rf"\b({_PERCUSSION}|{_REGIONAL}|{_JUNK}|{_DRONE_ALBUM}|vocal\w*|songs? of|lieder|mass|opera|cantata)\b")
+# Performers who are mostly drums, vocals, maqam or drones, and channels that are mostly talk.
 _BAD_ARTIST = re.compile(
-    r"\b(king gizzard|sevish|biptunia|mercury tree|elaine walker|zia|angine de poitrine|jacob collier|"
+    r"\b(phill niblock|eliane radigue|ellen fullman|la monte young|marian zazeela|king gizzard|sevish|biptunia|mercury tree|elaine walker|zia|angine de poitrine|jacob collier|"
     r"zhea erose|zheanna erose|alireza arefmehr|saman samadi|tolgahan|ozan yarman|harry partch|partch|"
     r"gate 5 ensemble|david bennett|adam neely|8-bit music theory|music theory|tera mangala|"
     r"radio tidaltail|reverbwrld|the quarter tone improvisor|kiss lorinc|tachy bunker|"
@@ -229,6 +231,8 @@ def rejected(title: str, blocklist=()) -> str | None:
         if re.fullmatch(_JUNK, word):
             return "junk"
         return "percussion"
+    if _DRONE.search(t) and not _OVER_DRONE.search(t):
+        return "drone"
     return None
 
 

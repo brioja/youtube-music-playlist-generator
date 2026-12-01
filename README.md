@@ -224,6 +224,9 @@ are in `ytm_classical/microtonal.py`. On top of that:
   left out, along with singers (Jacob Collier, Zhea Erose).
 - **No maqam, raga or gamelan:** titles that mention maqam, oud, ney, raga and the like, titles in Arabic
   or Devanagari script, and players of those traditions are left out.
+- **No drone music:** pieces that hold one sustained sound throughout are left out: titles with
+  "drone" or "dark ambient", Tenney's Harmonium and Swell Pieces, and drone composers (Phill Niblock,
+  Éliane Radigue, Ellen Fullman, La Monte Young). A melody played "over a drone" stays.
 - **No lessons or junk:** tutorials, comparisons, healing frequencies, practice drones and loops are left
   out.
 - **At most 50 tracks per artist** and 3 versions of a title.
