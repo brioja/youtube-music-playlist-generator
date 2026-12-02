@@ -444,10 +444,54 @@ def album_mode(mode: AlbumMode, argv) -> int:
     return 0
 
 
+def dedupe(argv) -> int:
+    """Drop tracks that another, newer playlist in your library already has."""
+    from .dedupe import Playlist, plan
+    p = argparse.ArgumentParser(prog="ytm-classical dedupe", description=dedupe.__doc__)
+    p.add_argument("--auth", type=Path, help="ytmusicapi auth file (default: same as the other modes)")
+    p.add_argument("--apply", action="store_true", help="remove the duplicates (default: only list them)")
+    p.add_argument("--skip", action="append", default=[], metavar="PLAYLIST_ID",
+                   help="leave this playlist out entirely (repeatable)")
+    a = p.parse_args(argv)
+    auth = a.auth or _default_auth()
+    if not auth:
+        p.error("needs a login: run `ytm-classical login --browser` once (see README)")
+    yt = _client(auth)
+
+    # Library order is newest activity first; auto playlists (Liked Music, mixes, episodes) aren't owned.
+    library = [x for x in yt.get_library_playlists(limit=None) if x.get("owned") and x["playlistId"] not in a.skip]
+    playlists = []
+    for x in library:
+        tracks = yt.get_playlist(x["playlistId"], limit=None).get("tracks") or []
+        print(f"  … {x['title'][:60]}: {len(tracks)} tracks", file=sys.stderr, flush=True)
+        playlists.append(Playlist(x["playlistId"], x["title"], tracks))
+    removals = plan(playlists)
+    if not removals:
+        print("No duplicates between playlists.")
+        return 0
+    for r in removals:
+        print(f"{r.playlist.title}: {len(r.entries)} duplicates of tracks in newer playlists")
+        for e in r.entries[:5]:
+            print(f"    {e.get('title')} (kept in: {r.kept_in[e['videoId']][:50]})")
+    if not a.apply:
+        print("\nNothing removed. Run again with --apply to remove them.")
+        return 0
+    backup = DATA_DIR / f"dedupe-removed-{dt.datetime.now():%Y%m%d-%H%M%S}.json"
+    _write_private(backup, json.dumps([{"playlist": r.playlist.id, "title": r.playlist.title,
+                                        "tracks": [{"videoId": e["videoId"], "title": e.get("title")}
+                                                   for e in r.entries]} for r in removals], indent=1))
+    print(f"Removed tracks listed in {backup}", file=sys.stderr)
+    ok = all(_remove_entries(yt, r.playlist.id, r.entries, f"duplicates from {r.playlist.title[:40]}")
+             for r in removals)
+    return 0 if ok else 1
+
+
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     if argv[:1] == ["login"]:
         return login(argv[1:])
+    if argv[:1] == ["dedupe"]:
+        return dedupe(argv[1:])
     if argv[:1] and argv[0] in ALBUM_MODES:
         return album_mode(ALBUM_MODES[argv[0]], argv[1:])
     p = argparse.ArgumentParser(prog="ytm-classical", description=__doc__)

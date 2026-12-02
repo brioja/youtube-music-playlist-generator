@@ -171,6 +171,20 @@ you removed are saved in `~/.local/share/ytm-classical/fantasy-removed.json` and
 It also removes tracks that no longer pass the filters, so tightening a filter and refilling cleans up
 an existing playlist.
 
+## Duplicates between playlists
+
+```sh
+.venv/bin/ytm-classical dedupe            # list duplicates, remove nothing
+.venv/bin/ytm-classical dedupe --apply    # remove them from the older playlist
+```
+
+Looks at every playlist you own. A track is a duplicate when a newer playlist has the same video, or the
+same title by the same artist under another video id. YouTube Music doesn't expose creation dates, so
+"older" means lower in the library list, which YouTube orders by recent activity (a refill moves a
+playlist up). `--skip PLAYLIST_ID` leaves one out. Removed tracks are saved to
+`~/.local/share/ytm-classical/dedupe-removed-<time>.json`. Tracks removed from a fantasy, jazz or
+microtonal playlist count as removed by hand in the next `--refill`, so they never come back.
+
 ## Drummerless jazz mode
 
 ```sh
