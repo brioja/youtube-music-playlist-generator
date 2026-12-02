@@ -71,6 +71,29 @@ SEEDS: tuple[tuple[str, str | tuple[str, ...]], ...] = (
     ("Peter Gundry", "peter gundry"),
     ("BrunuhVille", "brunuhville"),
     ("Jesse Gallagher fantasy", "jesse gallagher"),
+    ("Medwyn Goodall", "medwyn goodall"),
+    ("David Arkenstone", "arkenstone"),
+    # Ambient fantasy channels: cozy tavern, village, forest and reading music. Much of it is AI
+    # generated, which is fine here. Matched on the channel name so lookalike albums don't get in.
+    ("Vellichor Score medieval tavern", ("vellichor score", "medieval")),
+    ("Sylvarune Fantasy", ("sylvarune", "fantasy")),
+    ("Celestial Aeon Project medieval fantasy ambient", "celestial aeon project"),
+    ("Fantasy Tunes D&D fantasy music", ("fantasy tunes", "fantasy")),
+    ("Tavern on Silent medieval tavern", ("tavern on silent", "medieval")),
+    ("Tavern's Muse Shire Nights", "tavern's muse"),
+    ("Elarion Sounds Celtic fantasy", ("elarion sounds", "fantasy")),
+    ("Sereon Vale magical fantasy reading", ("sereon", "fantasy")),
+    ("Calm in 15 medieval fantasy ambient", ("calm in 15", "fantasy")),
+    ("Sonoria medieval fantasy ambient", ("sonoria", "fantasy")),
+    ("FANTASY VILLAGE dwarf mountain journey", "fantasy village"),
+    ("Miissoo elf fantasy Celtic", ("miissoo", "elf")),
+    ("Etrusco Music fantasy music for reading", ("etrusco", "fantasy")),
+    ("Wizard Dream fantasy music for reading", ("wizard dream", "fantasy")),
+    ("Cozy Reading Music fantasy", ("cozy reading", "fantasy")),
+    ("Velvet Pages relaxing fantasy music for reading", ("velvet pages", "fantasy")),
+    ("AmbientWorlds Middle-Earth Collection", ("ambientworlds", "middle")),
+    ("Beyond Adventure RPG background medieval fantasy", ("beyond adventure", "fantasy")),
+    ("Martia's Muses peaceful fantasy", ("martia's muses", "fantasy")),
 )
 
 # Song searches, for music that only exists as singles: (query, text the title or album must contain).
@@ -100,9 +123,9 @@ _VOCAL = re.compile(
 # Albums that aren't the real soundtrack, or that repackage it.
 _JUNK_ALBUM = re.compile(
     r"\b(cover\w*|tribute|lo-?fi|remix\w*|8-?bit|chiptune|metal|rock|epic version|inspired|reimagined|"
-    r"interpretations?|asmr|sleep\w*|meditat\w*|karaoke|relax\w*|study|bard songs|songs?|lullab\w*|piano|guitar|"
-    r"loop|hours?|fan|edm|trance|chill|orchestrated|cinema|film music|best of|classics|greatest|highlights|plays|"
-    r"feat|ft|ambienc\w*|atmospheres|opl3|sound canvas)\b"
+    r"interpretations?|asmr|karaoke|bard songs|songs?|piano|guitar|"
+    r"loop|hours?|fan|edm|trance|orchestrated|cinema|film music|best of|classics|greatest|highlights|plays|"
+    r"feat|ft|opl3|sound canvas|reggae|latin|bolero|dub|bossa|lounge|hip hop|funk|disco|salsa|flamenco|jazz|blues|country)\b"
 )
 # Performers who re-record other people's soundtracks (or make piano/loop versions of them).
 _COVER_ARTIST = re.compile(
