@@ -29,7 +29,6 @@ SEEDS: tuple[tuple[str, str | tuple[str, ...]], ...] = (
     ("Forgotten Realms Soundtrack NoMana", "forgotten realms"),
     ("Idle Champions of the Forgotten Realms soundtrack", "idle champions"),
     ("Sword Coast Legends soundtrack", "sword coast"),
-    ("Dungeons & Dragons Dark Alliance soundtrack", "dark alliance"),
     ("Dungeons & Dragons Online soundtrack", "dungeons & dragons"),
     ("Dungeons & Dragons Honor Among Thieves soundtrack", "honor among thieves"),
     ("Solasta Crown of the Magister soundtrack", "solasta"),
@@ -44,32 +43,23 @@ SEEDS: tuple[tuple[str, str | tuple[str, ...]], ...] = (
     ("Elder Scrolls Oblivion soundtrack", "elder scrolls"),
     ("Elder Scrolls Morrowind soundtrack", "elder scrolls"),
     ("Elder Scrolls Online soundtrack", "elder scrolls online"),
-    ("The Witcher soundtrack", "witcher"),
-    ("Guild Wars soundtrack", "guild wars"),
-    ("World of Warcraft soundtrack", "world of warcraft"),
-    ("Warcraft III soundtrack", "warcraft"),
-    ("Lineage II soundtrack", "ncsound"),
     ("Kingdoms of Amalur soundtrack", "amalur"),
     ("Fable soundtrack Russell Shaw", "russell shaw"),
-    ("Gothic soundtrack Kai Rosenkranz", "gothic"),
-    ("Kingdom Come Deliverance soundtrack", "kingdom come"),
     ("Lord of the Rings Online soundtrack", "lord of the rings online"),
     ("Ori and the Blind Forest soundtrack", "ori and the"),
     ("Ori and the Will of the Wisps soundtrack", "ori and the"),
     ("Zelda Breath of the Wild soundtrack", "breath of the wild"),
-    ("Age of Wonders soundtrack", "age of wonders"),
     ("Trine soundtrack Ari Pulkkinen", "trine"),
     ("Octopath Traveler soundtrack", "octopath"),
     ("Valheim soundtrack", "valheim"),
+    # Cozy and wondrous rather than martial
+    ("Stardew Valley soundtrack", "stardew"),
+    ("Spiritfarer soundtrack", "spiritfarer"),
+    ("Secret of Mana soundtrack", "secret of mana"),
     ("Studio Ghibli Joe Hisaishi soundtrack", "hisaishi"),
     # Film and TV
     ("Lord of the Rings Howard Shore soundtrack", "howard shore"),
     ("The Hobbit soundtrack Howard Shore", "hobbit"),
-    ("The Rings of Power soundtrack", "rings of power"),
-    ("Game of Thrones soundtrack Ramin Djawadi", "game of thrones"),
-    ("House of the Dragon soundtrack", "house of the dragon"),
-    ("The Wheel of Time soundtrack", "wheel of time"),
-    ("How to Train Your Dragon soundtrack", "how to train your dragon"),
     ("Chronicles of Narnia soundtrack", "narnia"),
     ("Willow soundtrack James Horner", "james horner"),
     ("The Dark Crystal soundtrack", "dark crystal"),
@@ -96,7 +86,11 @@ _COMBAT = re.compile(
     r"\b(battles?|boss\w*|fight\w*|combat|duel|wars?|warfare|siege|attack\w*|assault|ambush|skirmish|clash\w*|"
     r"chase|showdown|confrontation|onslaught|vs|versus|invasion|raid|slaughter|enem(?:y|ies)|danger\w*|strikes?|"
     r"kill\w*|slay\w*|berserk\w*|rage|fury|carnage|massacre|horde|rampage|annihilation|destruction|"
-    r"last stand|final stand|action|victory|fanfare)\b"
+    r"last stand|final stand|action|victory|fanfare|"
+    r"blood\w*|wrath|vengeance|revenge|doom|warriors?|glory|march|armys?|armies|swords?|blades?|"
+    r"iron price|hunters?|hunt|undead|demons?|hell|legions?|conquer\w*|triumph\w*|heroes|monsters?|"
+    r"terror|dread|nightmares?|marauders?|crusade\w*|assassins?|death|dies|demise|fallen|"
+    r"overture|finale|epic|rise of)\b"
 )
 # Track titles that suggest singing. "(Instrumental)" overrides these.
 _VOCAL = re.compile(
@@ -115,7 +109,10 @@ _COVER_ARTIST = re.compile(
     r"prague philharmonic|orchestra cinematique|blue notes|game of thrones orchestra|good knight productions|"
     r"marcus hedges|the versions|philharmonic wind|tim de man|tim burnelis|daigoro789|nakaro|grim cat|"
     r"dorian westfall|jonas lefvert|fantasy village|elden tales|moomietroll|malukah|sonic wraith|mab music|"
-    r"dan redfeld|homm fan|london music works|vitamin string|global stage orchestra|sirriffsalot|xeen music"
+    r"dan redfeld|homm fan|london music works|vitamin string|global stage orchestra|sirriffsalot|xeen music|"
+    # Action-score composers: their fantasy work is mostly battle and chase cues with calm titles
+    r"ramin djawadi|bear mccreary|lorne balfe|john powell|joseph trapanese|hans zimmer|"
+    r"harry gregson-williams|brian d'oliveira|adam skorupa|marcin przybylowicz|mikolai stroinski"
 )
 # Solo-piano versions of other tracks.
 _PIANO_TRACK = re.compile(r"\b(piano|on the keys)\b")

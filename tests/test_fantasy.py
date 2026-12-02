@@ -91,3 +91,17 @@ def test_refill_plan_does_not_count_a_relisted_track_as_removed():
     listed = Track("atv-id", "Elven Glade", "Composer", "Game OST", 200)  # how YouTube shows it
     newly_removed, _, _ = refill_plan([listed], [added], [], [], 1)
     assert newly_removed == []
+
+
+def test_rejects_martial_titles_with_calm_sounding_words():
+    for title in ("Blood of My Blood", "Tetra's Wrath", "March of the Marauders", "Heroes of Solasta",
+                  "Pay The Iron Price", "Mecha Warriors"):
+        assert rejected(title) == "combat", title
+    assert rejected("Hungry Wolf Tavern") is None
+    assert rejected("Evening in the Shire") is None
+
+
+def test_action_score_composers_are_unwanted():
+    from ytm_classical.fantasy import Track, unwanted
+    assert unwanted(Track("a", "Calm Theme", "Ramin Djawadi", "Some Album", 200)) == "album"
+    assert unwanted(Track("b", "Calm Theme", "Derek Fiechter", "Some Album", 200)) is None
