@@ -105,3 +105,46 @@ def test_action_score_composers_are_unwanted():
     from ytm_classical.fantasy import Track, unwanted
     assert unwanted(Track("a", "Calm Theme", "Ramin Djawadi", "Some Album", 200)) == "album"
     assert unwanted(Track("b", "Calm Theme", "Derek Fiechter", "Some Album", 200)) is None
+
+
+def test_refill_plan_does_not_count_a_song_version_swap_as_removed():
+    from ytm_classical.fantasy import Track, refill_plan
+    saved = [Track("omv", "Nepali Folk Music - Kathmandu", "Brandon Fiechter", "", 220),
+             Track("omv2", "Dragonback Flight | Soundtrack #houseofthedragon", "Fanmade Studio", "", 150),
+             Track("gone", "Sea Ghosts", "Derek Fiechter", "Deep Sea Realms", 225)]
+    current = [Track("atv", "Kathmandu", "Derek Fiechter", "Nepal", 221),
+               Track("atv2", "Dragonback Flight", "Fanmade Studio", "Dragons", 150)]
+    newly_removed, _, _ = refill_plan(current, saved, [], [], 3)
+    assert [t.title for t in newly_removed] == ["Sea Ghosts"]
+
+
+def test_a_shared_single_word_is_not_a_swap():
+    from ytm_classical.fantasy import Track, refill_plan
+    saved = [Track("a", "Symphonic Metal - Arcane Wonder Worker", "Adrian von Ziegler", "", 200),
+             Track("b", "Calm Before the Storm", "TPR", "", 200)]
+    current = [Track("c", "Wonder", "BrunuhVille", "", 210),
+               Track("d", "Calm Before The Storm", "Marcin Przybyłowicz", "", 200)]
+    newly_removed, _, _ = refill_plan(current, saved, [], [], 2)
+    assert len(newly_removed) == 2
+
+
+def test_novelty_albums_and_fan_reuploads_are_unwanted():
+    from ytm_classical.fantasy import Track, unwanted
+    assert unwanted(Track("a", "Santa's Sleigh", "Derek Fiechter", "Christmas at the North Pole III", 212)) == "album"
+    assert unwanted(Track("b", "Sea Ghosts", "Derek Fiechter", "Deep Sea Realms", 225)) == "album"
+    assert unwanted(Track("c", "Peach Blossoms in Spring", "Derek Fiechter", "Chinese Spa", 203)) == "album"
+    assert unwanted(Track("d", "Spiritfarer", "Max LL", "Spiritfarer (Original Soundtrack)", 198)) == "album"
+    assert unwanted(Track("e", "Seasmoke", "Jeremy Brauns", "House of The Dragon", 264)) == "album"
+    assert unwanted(Track("f", "Cry of the Abyss", "NCSOUND", "Lineage W", 153)) == "album"
+    assert unwanted(Track("g", "Spaceport", "Derek Fiechter", "Space Station", 200)) is None
+
+
+def test_swap_matching_ignores_apostrophes_and_brackets():
+    from ytm_classical.fantasy import Track, _same_tune
+    t = lambda title: Track("x", title, "A", "", 200)
+    assert _same_tune(t("Aurora’s Eve"), t("Aurora's Eve"))
+    assert _same_tune(t("Dark Magic Music - Salems Heir"), t("Salem's Heir"))
+    assert _same_tune(t("Daughter of the Dark God (OCTOPATH TRAVELER Original Soundtrack) 【Audio】"),
+                      t("魔神の血を継ぐ者 - Daughter of the Dark God"))
+    assert _same_tune(t("Celtic Music - Faerie Vale"), t("Faerie Vale"))
+    assert not _same_tune(t("Forest Dance"), t("Forest Dancer"))

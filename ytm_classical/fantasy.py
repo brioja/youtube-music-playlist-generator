@@ -52,9 +52,13 @@ SEEDS: tuple[tuple[str, str | tuple[str, ...]], ...] = (
     ("Trine soundtrack Ari Pulkkinen", "trine"),
     ("Octopath Traveler soundtrack", "octopath"),
     ("Valheim soundtrack", "valheim"),
+    ("Kingdom Come Deliverance soundtrack", "kingdom come"),
+    ("World of Warcraft Taverns of Azeroth", "taverns of azeroth"),
+    ("Beyond Skyrim soundtrack", "beyond skyrim"),
+    ("Dungeons & Dragons Dark Alliance soundtrack", "dark alliance"),
+    # Game music arranged for harp (an exception to "no covers": these were kept when played)
+    ("Samantha Ballard harp collection", "samantha ballard"),
     # Cozy and wondrous rather than martial
-    ("Stardew Valley soundtrack", "stardew"),
-    ("Spiritfarer soundtrack", "spiritfarer"),
     ("Secret of Mana soundtrack", "secret of mana"),
     ("Studio Ghibli Joe Hisaishi soundtrack", "hisaishi"),
     # Film and TV
@@ -66,13 +70,15 @@ SEEDS: tuple[tuple[str, str | tuple[str, ...]], ...] = (
     ("Stardust soundtrack Ilan Eshkeri", "stardust"),
     # Composers of instrumental fantasy music
     ("Derek Fiechter", "fiechter"),
-    ("Brandon Fiechter", "fiechter"),
     ("Adrian von Ziegler", "adrian von ziegler"),
     ("Peter Gundry", "peter gundry"),
-    ("BrunuhVille", "brunuhville"),
     ("Jesse Gallagher fantasy", "jesse gallagher"),
     ("Medwyn Goodall", "medwyn goodall"),
     ("David Arkenstone", "arkenstone"),
+    # Tabletop-RPG background music, like Michael Ghelfi's
+    ("Alexander Nakarada", "alexander nakarada"),
+    ("Travis Savoie", "travis savoie"),
+    ("Lyre RPG Music", "lyre rpg"),
     # Ambient fantasy channels: cozy tavern, village, forest and reading music. Much of it is AI
     # generated, which is fine here. Matched on the channel name so lookalike albums don't get in.
     ("Vellichor Score medieval tavern", ("vellichor score", "medieval")),
@@ -125,7 +131,9 @@ _JUNK_ALBUM = re.compile(
     r"\b(cover\w*|tribute|lo-?fi|remix\w*|8-?bit|chiptune|metal|rock|epic version|inspired|reimagined|"
     r"interpretations?|asmr|karaoke|bard songs|songs?|piano|guitar|"
     r"loop|hours?|fan|edm|trance|orchestrated|cinema|film music|best of|classics|greatest|highlights|plays|"
-    r"feat|ft|opl3|sound canvas|reggae|latin|bolero|dub|bossa|lounge|hip hop|funk|disco|salsa|flamenco|jazz|blues|country)\b"
+    r"feat|ft|opl3|sound canvas|reggae|latin|bolero|dub|bossa|lounge|hip hop|funk|disco|salsa|flamenco|jazz|blues|country|"
+    # Novelty themes and cute game music that kept getting removed by hand
+    r"christmas|santa|north pole|cinco de mayo|spa|deep sea realms|stardew|spiritfarer)\b"
 )
 # Performers who re-record other people's soundtracks (or make piano/loop versions of them).
 _COVER_ARTIST = re.compile(
@@ -135,7 +143,9 @@ _COVER_ARTIST = re.compile(
     r"dan redfeld|homm fan|london music works|vitamin string|global stage orchestra|sirriffsalot|xeen music|"
     # Action-score composers: their fantasy work is mostly battle and chase cues with calm titles
     r"ramin djawadi|bear mccreary|lorne balfe|john powell|joseph trapanese|hans zimmer|"
-    r"harry gregson-williams|brian d'oliveira|adam skorupa|marcin przybylowicz|mikolai stroinski"
+    r"harry gregson-williams|brian d'oliveira|adam skorupa|marcin przybylowicz|mikolai stroinski|"
+    # Fan "extended" re-uploads of House of the Dragon; Lineage MMO soundtracks
+    r"jeremy brauns|ncsound"
 )
 # Solo-piano versions of other tracks.
 _PIANO_TRACK = re.compile(r"\b(piano|on the keys)\b")
@@ -371,6 +381,58 @@ def from_playlist(entries: list[dict]) -> list[Track]:
     return out
 
 
+_BRACKETS = re.compile(r"[\(\[【「『][^\)\]】」』]*[\)\]】」』]")
+_GENERIC = {"soundtrack", "ost", "audio", "official", "extended", "music", "theme", "version", "remake"}
+
+
+def _words(text: str) -> str:
+    """Title words only: "Aurora’s Eve" and "Auroras Eve" both become " auroras eve "."""
+    return " " + " ".join(re.sub(r"[^\w\s]", " ", re.sub(r"['’`]", "", norm(text))).split()) + " "
+
+
+def _pieces(title: str) -> list[str]:
+    """The parts of a title between " - " and "|", minus brackets, as words; generic parts dropped."""
+    out = []
+    for part in re.split(r"\s+-\s+|\|", _BRACKETS.sub(" ", title)):
+        w = _words(part)
+        if w.strip() and not set(w.split()) <= _GENERIC:
+            out.append(w)
+    return out
+
+
+def _names(artist: str) -> set[str]:
+    """Name words of an artist credit ("Derek Fiechter & Brandon Fiechter" -> derek, fiechter, brandon)."""
+    return {w for w in _words(artist).split() if len(w) >= 4 and w not in _GENERIC}
+
+
+def _same_tune(a: Track, b: Track) -> bool:
+    """Same tune under another title: a part of one title equals a part of the other, or a part of
+    two or more words is in the other ("Nepali Folk Music - Kathmandu" and "Kathmandu"; "Dark Magic
+    Music - Salems Heir" and "Salem's Heir"). One shared word ("Wonder", "Dreams") isn't enough."""
+    pa, pb = _pieces(a.title), _pieces(b.title)
+    if set(pa) & set(pb):
+        return True
+    wa, wb = _words(a.title), _words(b.title)
+    return (any(len(p.split()) >= 2 and p in wb for p in pa)
+            or any(len(p.split()) >= 2 and p in wa for p in pb))
+
+
+def relisted(missing: list[Track], current: list[Track]) -> list[Track]:
+    """The missing tracks that are still in the playlist under another video id and title.
+
+    YouTube swaps a video upload for its song version ("Brandon Fiechter: Nepali Folk Music -
+    Kathmandu" becomes "Derek Fiechter: Kathmandu"), so a track can vanish from the saved list
+    without being removed. A track counts as still there when one by a shared artist name has the
+    same tune.
+    """
+    by_name: dict[str, list[Track]] = {}
+    for c in current:
+        for n in _names(c.artist):
+            by_name.setdefault(n, []).append(c)
+    return [t for t in missing
+            if any(_same_tune(t, c) for n in _names(t.artist) for c in by_name.get(n, ()))]
+
+
 def refill_plan(current: list[Track], saved: list[Track], leftovers: list[Track], removed: list[Track],
                 size: int, blocklist=(), mode: Mode = FANTASY) -> tuple[list[Track], list[Track], list[Track]]:
     """Work out a refill: (newly removed tracks, tracks to add, leftovers still unused).
@@ -380,7 +442,9 @@ def refill_plan(current: list[Track], saved: list[Track], leftovers: list[Track]
     """
     now, now_keys = {t.video_id for t in current}, {t.key for t in current}
     # Matched on title+artist too: YouTube may list an added track under another video id.
-    newly_removed = [t for t in saved if t.video_id not in now and t.key not in now_keys]
+    missing = [t for t in saved if t.video_id not in now and t.key not in now_keys]
+    swapped = {id(t) for t in relisted(missing, current)}
+    newly_removed = [t for t in missing if id(t) not in swapped]
     gone = [*removed, *newly_removed, *current]
     gone_ids, gone_keys = {t.video_id for t in gone}, {t.key for t in gone}
     usable = [t for t in leftovers

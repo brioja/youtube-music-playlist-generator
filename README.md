@@ -153,6 +153,9 @@ YouTube Music has no "instrumental" or "combat" tag, so the filters are heuristi
 - **No repeats:** the same title by the same artist counts once, whichever album it is on.
 - **No short cues:** tracks under 2 minutes, which are usually stings, jingles or cutscene cues, are left
   out.
+- **No novelty themes:** Christmas, Cinco de Mayo, spa and *Deep Sea Realms* albums, Stardew Valley and
+  Spiritfarer, fan re-uploads of House of the Dragon, and the Lineage soundtracks are left out, because
+  they were the tracks most often removed by hand.
 
 When a sung or combat track gets through anyway, add its title to `fantasy-blocklist.txt`.
 
@@ -168,6 +171,9 @@ then run:
 
 This tops the playlist back up to 5,000 from the leftovers, or searches again if they run out. Tracks
 you removed are saved in `~/.local/share/ytm-classical/fantasy-removed.json` and never come back.
+YouTube sometimes swaps a track for another version under a new video id and title ("Nepali Folk
+Music - Kathmandu" becomes "Kathmandu"). A missing track whose title matches one still in the
+playlist, by an artist with a shared name, counts as swapped, not removed.
 It also removes tracks that no longer pass the filters, so tightening a filter and refilling cleans up
 an existing playlist.
 
