@@ -69,14 +69,17 @@ def test_refill_plan_removes_unwanted_and_adds_new_works(monkeypatch):
     monkeypatch.setattr(generator, "SEARCH_WORKERS", 1)
     gen = Generator(FakeYT(), composers=["Haydn"], per_composer=2, rng=random.Random(0),
                     instrumental=True, solo_piano=False)
-    current = [("v0", "Symphony No. 0 in D: I. Allegro Symphonies", None),
-               ("v1", "Symphony No. 1 in D: I. Allegro Symphonies (soprano)", None),
-               ("song", "Wie Ulfru fischt, D.525", None)]
+    current = [("v0", "Symphony No. 0 in D: I. Allegro Symphonies", None, ["Joseph Haydn"]),
+               ("v1", "Symphony No. 1 in D: I. Allegro Symphonies (soprano)", None, ["Joseph Haydn"]),
+               ("song", "Wie Ulfru fischt, D.525", None, ["Wiener Sängerknaben"]),
+               # Missed by this run's searches with nothing to say it's sung: stays (it was found by an
+               # allowed search when it was added)
+               ("lied", "Gretchen am Spinnrade, D. 118", None, ["Elly Ameling"])]
     remove, add = gen.refill_plan(current, 10)
     assert remove == ["v1", "song"]
-    assert len(add) == 9
+    assert len(add) == 8
     assert "v0" not in {t.video_id for t in add}
-    assert len({t.work for t in add}) == 9
+    assert len({t.work for t in add}) == 8
 
 
 def test_refill_keeps_a_track_this_runs_searches_missed(monkeypatch):
@@ -85,7 +88,7 @@ def test_refill_keeps_a_track_this_runs_searches_missed(monkeypatch):
     gen = lambda: Generator(FakeYT(), composers=["Haydn"], per_composer=2, rng=random.Random(0),
                             instrumental=True, solo_piano=False)
     title = "Symphony No. 5 in D: I. Allegro"
-    missed = ("other-id", f"{title} Symphonies", work_id(title, ["Joseph Haydn"], "Symphonies"))
+    missed = ("other-id", f"{title} Symphonies", work_id(title, ["Joseph Haydn"], "Symphonies"), ["Joseph Haydn"])
     _, without = gen().refill_plan([], 1000)
     remove, add = gen().refill_plan([missed], 1000)
     assert remove == [] and len(add) == 999
@@ -140,3 +143,16 @@ def test_filler_choirs_and_talk_are_dropped():
     t = to_track(result("Szymanowski: Symphony No. 3, Op. 27: I. Moderato", "Kenneth Jewell Chorale",
                         "Detroit Symphony Orchestra", "Karol Szymanowski"))
     assert gen._blocked(t) == "choir or singer credited"
+
+
+def test_refill_keeps_a_found_track_whose_title_names_no_instrument(monkeypatch):
+    monkeypatch.setattr(generator, "SEARCH_WORKERS", 1)
+
+    class YT(FakeYT):
+        def search(self, query, filter, limit):
+            return [{"videoId": "dj", "title": "Don Juan, Op. 20", "artists": [{"name": "Richard Strauss"}],
+                     "album": {"name": "Tone Poems"}, "duration_seconds": 1000}] if "symphonic poem" in query else []
+
+    gen = Generator(YT(), composers=["Richard Strauss"], rng=random.Random(0), instrumental=True, solo_piano=False)
+    remove, _ = gen.refill_plan([("dj", "Don Juan, Op. 20 Tone Poems", None, ["Richard Strauss"])], 1)
+    assert remove == []

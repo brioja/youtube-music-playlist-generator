@@ -369,22 +369,26 @@ class Generator:
         self.rng.shuffle(picks)
         return picks, ids
 
-    def refill_plan(self, current: list[tuple[str, str, WorkId | None]], size: int
+    def refill_plan(self, current: list[tuple[str, str, WorkId | None, list[str]]], size: int
                     ) -> tuple[list[str], list[Track]]:
         """Plan a playlist clean-up: (video ids to remove, tracks to add to get back to `size`).
 
-        `current` is the playlist as (video id, "title album", work) triples. A track goes only when
-        its title and album look unwanted. One this run's searches don't turn up stays: search
-        results change from run to run, and every track was found by an allowed search when it
-        was added. New works are added that aren't the same work as a kept one, capped per composer.
+        `current` is the playlist as (video id, "title album", work, artists). A track an allowed
+        search turns up stays when it passes the filters the way a new pick does, with the search as
+        evidence that it's instrumental ("Don Juan" turns up for "symphonic poem"). A track this run's
+        searches miss stays unless its title, album or artists say it's unwanted: search results
+        change from run to run, and every track was found by an allowed search when it was added.
+        New works are added that aren't the same work as a kept one, capped per composer.
         """
         picks, by_id = self.all_candidates()
         remove, works_kept = [], []
-        for vid, text, work in current:
-            if self._unwanted(text) is not None:
+        for vid, text, work, artists in current:
+            if self._unwanted(text, evidence=False) is not None:  # vocal or solo piano, as listed now
                 remove.append(vid)
             elif vid in by_id:
                 works_kept.append(by_id[vid].work)
+            elif self.instrumental and any(choir_artist(a) for a in artists):
+                remove.append(vid)
             elif work is not None:
                 works_kept.append(work)
         need = size - (len(current) - len(remove))

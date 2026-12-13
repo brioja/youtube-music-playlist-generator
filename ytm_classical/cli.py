@@ -389,7 +389,7 @@ def classical_refill(yt: YTMusic, gen: Generator, pid: str, size: int) -> int:
     for t in entries:
         title, album = t.get("title") or "", (t.get("album") or {}).get("name") or ""
         artists = [a["name"] for a in t.get("artists") or [] if a.get("name")]
-        current.append((t["videoId"], f"{title} {album}", work_id(title, artists, album)))
+        current.append((t["videoId"], f"{title} {album}", work_id(title, artists, album), artists))
     print(f"{len(current)} tracks in the playlist; searching for what passes the filters…", file=sys.stderr)
     remove, add = gen.refill_plan(current, size)
     gone = set(remove)
