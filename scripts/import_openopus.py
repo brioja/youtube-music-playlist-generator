@@ -28,7 +28,7 @@ EPOCHS = {
     "20th Century": "modern", "Post-War": "contemporary", "21st Century": "contemporary",
 }
 GENRES = ("Orchestral", "Chamber")
-WORKS_PER_COMPOSER = 10
+WORKS_PER_COMPOSER = 40
 # How YouTube Music credits some of them.
 ALIASES = {
     "Johann Strauss Jr": ["Johann Strauss II"],
