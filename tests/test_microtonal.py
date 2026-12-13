@@ -129,3 +129,9 @@ def test_ambient_practice_pads_are_out():
     from ytm_classical.microtonal import rejected
     assert rejected("19-EDO E minor (meantone) - Ambient Pad") is not None
     assert rejected("16-EDO Mavila [7] Ambient pad for guitar modes practice") is not None
+
+
+def test_xotla_is_out():
+    from ytm_classical.fantasy import Track
+    from ytm_classical.microtonal import MICROTONAL
+    assert MICROTONAL.unwanted(Track("a", "Whorl Winds [17edo]", "Xotla Music", "", 200)) == "album"

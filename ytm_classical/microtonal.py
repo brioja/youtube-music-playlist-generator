@@ -96,8 +96,8 @@ QUERIES: tuple[str, ...] = (
     "31-tone organ", "Fokker organ", "retuned piano", "Wyschnegradsky", "norokusi",
     "Hiroki Naito microtonal", "Tapeworm Saga", "YoVariable microtonal", "Mike Battaglia 31-EDO",
     "Mike Battaglia Lumatone", "Luke Palmer 31edo", "Stephen Weigel 19-TET", "Seasons Of microtonal",
-    "euwbah 31edo", "Cam Taylor Lumatone", "Trebor Huang EDO", "Claudi Meneghin edo", "Xotla microtonal",
-    "Hexana xenharmonic", "Deister Orchestra edo", "Nick Vuci microtonal", "Matthew Sheeran microtonal",
+    "euwbah 31edo", "Cam Taylor Lumatone", "Trebor Huang EDO", "Claudi Meneghin edo",
+    "Hexana xenharmonic", "Nick Vuci microtonal", "Matthew Sheeran microtonal",
     "Easley Blackwood microtonal etude",
     *(f"{n}-EDO" for n in (7, 10, 11, 13, 14, 15, 16, 17, 19, 22, 24, 26, 31, 34, 41, 53)),
     *(f"{n}-TET" for n in (5, 8, 18, 20, 21, 25, 27, 28, 30, 32, 33, 35, 37, 38, 39, 40, 42, 44, 45)),
@@ -114,7 +114,7 @@ QUERIES: tuple[str, ...] = (
     *(f"EDO {w}" for w in ("music", "piano", "guitar", "organ", "harpsichord", "strings")),
     # Composers and channels posted in the Xenharmonic Alliance Discord's #found-xen-music (2026).
     "Neil Thornock microtonal", "Pseud Sapien edo", "Chris Kline edo", "豊穣ミノリ 平均律", "Thorn Demon EDO",
-    "Bryan Deister edo", "StarNote Riste microtonal", "NotationX EDO", "Woyten EDO", "Prent Rodgers microtonal",
+    "StarNote Riste microtonal", "NotationX EDO", "Woyten EDO", "Prent Rodgers microtonal",
     "Mats Öljare Bohlen-Pierce", "Streetlights Behind the Trees TET", "Lowell Hohstadt microtonal",
     "Socratic Swansongs", "Gary Garrett septimal", "Rod Poole just intonation guitar",
     "Hans-André Stamm enharmonic", "Harai Tamanegiro temperament", "HEHEHE I AM A SUPAHSTAR SAGA TET",
@@ -149,7 +149,7 @@ TUNING = re.compile(
 _LOOSE = re.compile(r"\b(?:porcupine|mavila|pajara|orwell|xen|fokker|harmonic series|equal temperament|\d+[ -]?tet)\b")
 _CONTEXT = re.compile(r"temperament|tuning|\btuned\b|\bedo\b|\borgan\b|\bhuygens")
 TRUSTED = re.compile(
-    r"\b(norokusi|seasons of - microtonal music|lumatone keyboard|tapeworm saga|luke palmer|xotla|hexana|"
+    r"\b(norokusi|seasons of - microtonal music|lumatone keyboard|tapeworm saga|luke palmer|hexana|"
     r"claudi meneghin|socratic swansongs|pseud sapien|neil thornock)\b"
 )
 
@@ -200,7 +200,11 @@ _BAD_ARTIST = re.compile(
     r"zhea erose|zheanna erose|alireza arefmehr|saman samadi|tolgahan|ozan yarman|harry partch|partch|"
     r"gate 5 ensemble|david bennett|adam neely|8-bit music theory|music theory|tera mangala|"
     r"radio tidaltail|reverbwrld|the quarter tone improvisor|kiss lorinc|tachy bunker|"
-    r"mononeon|leo masliah|ugras durmus|electronic and deep origin|webber/morris|the wise musician|el poder del barrio|john cage|anouar brahem|rabih abou-khalil|dhafer youssef|kayhan kalhor|hossein alizadeh|munir bashir)\b"
+    r"mononeon|leo masliah|ugras durmus|electronic and deep origin|webber/morris|the wise musician|el poder del barrio|john cage|anouar brahem|rabih abou-khalil|dhafer youssef|kayhan kalhor|hossein alizadeh|munir bashir|"
+    # Removed by hand far above the usual rate (2026-12-13; about 0.4% for everyone else):
+    # Xotla 6 of 70, Krystallos 2 of 13, Togenom 2 of 17, and since 12-01 Bryan Deister 76 of 88,
+    # Smalin 41 of 42, Musanim 10 of 11, Claire Rose Jackson 10 of 14
+    r"xotla|krystallos|togenom|bryan deister|smalin|musanim|claire rose jackson)\b"
 )
 
 MIN_S, MAX_S = 120, 30 * 60
