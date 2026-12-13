@@ -1,3 +1,4 @@
+from collections import Counter
 import random
 
 from ytm_classical.fantasy import Track
@@ -86,7 +87,16 @@ def test_video_search_needs_a_tuning_or_a_trusted_channel():
 def test_one_artist_is_capped():
     yt = FakeYT([video(str(i), f"Fugue {i} in 31edo", "Claudi Meneghin") for i in range(80)])
     gen = MicrotonalGenerator(yt, rng=random.Random(0), seeds=[], queries=["31edo"], playlists=[])
-    assert len(gen.generate(100)) == MICROTONAL.max_per_artist
+    picks = gen.generate(MICROTONAL.max_per_artist)
+    assert len(picks) == MICROTONAL.max_per_artist
+    assert len(gen.generate(100)) == 80  # over the cap only when there's nothing else to fill with
+
+
+def test_the_cap_rises_evenly_when_the_playlist_would_be_short():
+    yt = FakeYT([video(f"{a}{i}", f"Fugue {i} in 31edo", a) for a in ("Ann", "Bob") for i in range(70)])
+    gen = MicrotonalGenerator(yt, rng=random.Random(0), seeds=[], queries=["31edo"], playlists=[])
+    picks = gen.generate(2 * MICROTONAL.max_per_artist + 10)
+    assert sorted(Counter(t.artist for t in picks).values()) == [65, 65]
 
 
 

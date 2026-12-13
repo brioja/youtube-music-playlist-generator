@@ -241,7 +241,7 @@ def rejected(title: str, blocklist=()) -> str | None:
 
 
 MICROTONAL = Mode(SEEDS, (), rejected, _JUNK_ALBUM, _BAD_ARTIST, min_s=MIN_S, max_s=MAX_S, max_per_title=3,
-                  max_per_artist=60)
+                  max_per_artist=60)  # exceeded only to reach the playlist size
 
 
 class MicrotonalGenerator(AlbumGenerator):

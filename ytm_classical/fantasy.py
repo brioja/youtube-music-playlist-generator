@@ -342,14 +342,18 @@ class AlbumGenerator:
             reasons["same tune too often"] = len(kept) - len(capped)
             kept = capped
         if self.mode.max_per_artist:
+            # Tracks over the cap go last rather than out, so they're used only when the playlist would
+            # otherwise come up short (a short playlist repeats sooner). They come by how far over the
+            # cap they are, so the cap rises evenly for every artist: each one's 61st, then each 62nd, ...
             per_artist = Counter(norm(t.artist) for t in exclude)
-            capped = []
+            capped, over = [], []
             for t in kept:
                 per_artist[norm(t.artist)] += 1
-                if per_artist[norm(t.artist)] <= self.mode.max_per_artist:
-                    capped.append(t)
-            reasons["same artist too often"] = len(kept) - len(capped)
-            kept = capped
+                n = per_artist[norm(t.artist)]
+                (capped.append(t) if n <= self.mode.max_per_artist else over.append((n, t)))
+            over.sort(key=lambda x: x[0])  # stable, so the shuffle holds within each step
+            reasons["same artist too often (kept last)"] = len(over)
+            kept = capped + [t for _, t in over]
         print(f"  … {len(kept)} tracks kept; skipped "
               + ", ".join(f"{n} {why}" for why, n in sorted(reasons.items())), file=sys.stderr, flush=True)
         return kept

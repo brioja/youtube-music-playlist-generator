@@ -252,7 +252,9 @@ are in `ytm_classical/microtonal.py`. On top of that:
   Éliane Radigue, Ellen Fullman, La Monte Young). A melody played "over a drone" stays.
 - **No lessons or junk:** tutorials, comparisons, healing frequencies, practice drones and loops are left
   out.
-- **At most 60 tracks per artist** and 3 versions of a title.
+- **60 tracks per artist** and at most 3 versions of a title. When that would leave the playlist short of
+  its size, the artist limit rises evenly for everyone just far enough to fill it, because a short
+  playlist repeats tracks sooner.
 
 When something gets through anyway, add its title to `microtonal-blocklist.txt`. Leftovers and removed
 tracks are kept in `~/.local/share/ytm-classical/microtonal/`.
