@@ -398,13 +398,23 @@ class Generator:
         for w in works_kept:
             by_composer.setdefault(w.composer, []).append(w)
         add: list[Track] = []
-        for t in picks:
-            if len(add) >= need:
-                break
-            works = by_composer.setdefault(t.work.composer, [])
-            if len(works) >= cap or any(same_work(t.work, w) for w in works) or seen.find(t.work):
-                continue
-            works.append(t.work)
-            seen.add(t.work)
-            add.append(t)
+        # When the cap leaves the playlist short, raise it one work at a time for every composer, so the
+        # gap fills evenly rather than from whoever has the most works (a short playlist repeats sooner).
+        while len(add) < need:
+            held_back = None  # the fewest works any composer with a work held back already has
+            for t in picks:
+                if len(add) >= need:
+                    break
+                works = by_composer.setdefault(t.work.composer, [])
+                if any(same_work(t.work, w) for w in works) or seen.find(t.work):
+                    continue
+                if len(works) >= cap:
+                    held_back = len(works) if held_back is None else min(held_back, len(works))
+                    continue
+                works.append(t.work)
+                seen.add(t.work)
+                add.append(t)
+            if held_back is None:
+                break  # every new work is in; only the cap could have kept more out
+            cap = held_back + 1
         return remove, add

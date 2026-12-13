@@ -156,3 +156,14 @@ def test_refill_keeps_a_found_track_whose_title_names_no_instrument(monkeypatch)
     gen = Generator(YT(), composers=["Richard Strauss"], rng=random.Random(0), instrumental=True, solo_piano=False)
     remove, _ = gen.refill_plan([("dj", "Don Juan, Op. 20 Tone Poems", None, ["Richard Strauss"])], 1)
     assert remove == []
+
+
+def test_refill_raises_the_composer_cap_only_to_fill(monkeypatch):
+    monkeypatch.setattr(generator, "SEARCH_WORKERS", 1)
+    gen = lambda: Generator(FakeYT(), composers=["Haydn"], per_composer=2, rng=random.Random(0),
+                            instrumental=True, solo_piano=False)
+    g = gen()
+    picks, _ = g.all_candidates()
+    cap = max(g.per_composer, -(-2 * 10 // len(g.pool)))
+    _, add = gen().refill_plan([], len(picks))  # far more than the cap allows one composer
+    assert len(add) == len(picks) > cap
