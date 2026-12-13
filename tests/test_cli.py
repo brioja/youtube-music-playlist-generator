@@ -163,3 +163,18 @@ def test_classical_refill_archives_played_works_in_a_new_private_playlist(tmp_pa
     assert yt.made == [("Classical Archive", "PRIVATE")] and yt.added == {"new": ["a"]}
     assert yt.removed == ["a"]
     assert [w.composer for w in gen.exclude] == ["Ludwig van Beethoven"]
+
+
+def test_a_short_listing_is_read_again():
+    from ytm_classical import cli
+
+    class YT:
+        calls = 0
+        def get_playlist(self, pid, limit):
+            self.calls += 1
+            n = 40 if self.calls == 1 else 98
+            return {"trackCount": 100, "tracks": [{"videoId": str(i)} for i in range(n)]}
+
+    yt = YT()
+    keep, extra, hidden = cli._playlist_entries(yt, "p")
+    assert yt.calls == 2 and len(keep) == 98 and hidden == 2

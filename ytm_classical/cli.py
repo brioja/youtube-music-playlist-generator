@@ -277,7 +277,10 @@ def _playlist_entries(yt: YTMusic, pid: str) -> tuple[list[dict], list[dict], in
     already in the playlist (one song, several ids), which no check before adding can see.
     """
     seen, keep, extra = set(), [], []
-    playlist = yt.get_playlist(pid, limit=None)
+    for _ in range(3):  # YouTube sometimes stops listing a big playlist partway: read it again
+        playlist = yt.get_playlist(pid, limit=None)
+        if len(playlist["tracks"]) >= 0.9 * int(playlist.get("trackCount") or 0):
+            break
     for t in playlist["tracks"]:
         if not t.get("videoId"):
             continue
