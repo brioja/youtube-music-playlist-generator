@@ -138,12 +138,15 @@ CURATED: tuple[Composer, ...] = (
 
 
 def _imported() -> tuple[Composer, ...]:
-    """Extra composers from Open Opus (scripts/import_openopus.py), searched by their own works."""
-    path = Path(__file__).with_name("openopus.json")
-    if not path.exists():
-        return ()
-    return tuple(Composer(d["name"], d["era"], tuple(d["forms"]), tuple(d["aliases"]), generic=False)
-                 for d in json.loads(path.read_text(encoding="utf-8")))
+    """Extra composers from Open Opus and MusicBrainz (scripts/import_openopus.py, import_musicbrainz.py),
+    searched by their own works."""
+    out = []
+    for name in ("openopus.json", "musicbrainz.json"):
+        path = Path(__file__).with_name(name)
+        if path.exists():
+            out += [Composer(d["name"], d["era"], tuple(d["forms"]), tuple(d["aliases"]), generic=False)
+                    for d in json.loads(path.read_text(encoding="utf-8"))]
+    return tuple(out)
 
 
 def _mark_shared_surnames(composers: tuple[Composer, ...]) -> tuple[Composer, ...]:
