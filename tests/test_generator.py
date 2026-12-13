@@ -69,14 +69,28 @@ def test_refill_plan_removes_unwanted_and_adds_new_works(monkeypatch):
     monkeypatch.setattr(generator, "SEARCH_WORKERS", 1)
     gen = Generator(FakeYT(), composers=["Haydn"], per_composer=2, rng=random.Random(0),
                     instrumental=True, solo_piano=False)
-    current = [("v0", "Symphony No. 0 in D: I. Allegro Symphonies"),
-               ("v1", "Symphony No. 1 in D: I. Allegro Symphonies (soprano)"),
-               ("song", "Wie Ulfru fischt, D.525")]
+    current = [("v0", "Symphony No. 0 in D: I. Allegro Symphonies", None),
+               ("v1", "Symphony No. 1 in D: I. Allegro Symphonies (soprano)", None),
+               ("song", "Wie Ulfru fischt, D.525", None)]
     remove, add = gen.refill_plan(current, 10)
     assert remove == ["v1", "song"]
     assert len(add) == 9
     assert "v0" not in {t.video_id for t in add}
     assert len({t.work for t in add}) == 9
+
+
+def test_refill_keeps_a_track_this_runs_searches_missed(monkeypatch):
+    from ytm_classical.works import work_id
+    monkeypatch.setattr(generator, "SEARCH_WORKERS", 1)
+    gen = lambda: Generator(FakeYT(), composers=["Haydn"], per_composer=2, rng=random.Random(0),
+                            instrumental=True, solo_piano=False)
+    title = "Symphony No. 5 in D: I. Allegro"
+    missed = ("other-id", f"{title} Symphonies", work_id(title, ["Joseph Haydn"], "Symphonies"))
+    _, without = gen().refill_plan([], 1000)
+    remove, add = gen().refill_plan([missed], 1000)
+    assert remove == [] and len(add) == 999
+    assert "v5" in {t.video_id for t in without}
+    assert "v5" not in {t.video_id for t in add}  # the kept track's work isn't added again
 
 
 def test_instrumental_needs_evidence_and_drops_vocal_only_composers():

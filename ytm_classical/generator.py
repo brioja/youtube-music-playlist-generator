@@ -369,26 +369,30 @@ class Generator:
         self.rng.shuffle(picks)
         return picks, ids
 
-    def refill_plan(self, current: list[tuple[str, str]], size: int) -> tuple[list[str], list[Track]]:
+    def refill_plan(self, current: list[tuple[str, str, WorkId | None]], size: int
+                    ) -> tuple[list[str], list[Track]]:
         """Plan a playlist clean-up: (video ids to remove, tracks to add to get back to `size`).
 
-        `current` is the playlist as (video id, "title album") pairs. A track stays only if an
-        allowed search turns it up and its title doesn't look unwanted; new works are added that
-        aren't the same work as a kept one, capped per composer.
+        `current` is the playlist as (video id, "title album", work) triples. A track goes only when
+        its title and album look unwanted. One this run's searches don't turn up stays: search
+        results change from run to run, and every track was found by an allowed search when it
+        was added. New works are added that aren't the same work as a kept one, capped per composer.
         """
         picks, by_id = self.all_candidates()
-        remove, kept = [], []
-        for vid, text in current:
-            if vid in by_id and self._unwanted(text) is None:
-                kept.append(by_id[vid])
-            else:
+        remove, works_kept = [], []
+        for vid, text, work in current:
+            if self._unwanted(text) is not None:
                 remove.append(vid)
-        need = size - len(kept)
+            elif vid in by_id:
+                works_kept.append(by_id[vid].work)
+            elif work is not None:
+                works_kept.append(work)
+        need = size - (len(current) - len(remove))
         cap = max(self.per_composer, math.ceil(2 * size / len(self.pool)))
         by_composer: dict[str, list[WorkId]] = {}
-        seen = WorkIndex(t.work for t in kept)
-        for t in kept:
-            by_composer.setdefault(t.work.composer, []).append(t.work)
+        seen = WorkIndex(works_kept)
+        for w in works_kept:
+            by_composer.setdefault(w.composer, []).append(w)
         add: list[Track] = []
         for t in picks:
             if len(add) >= need:

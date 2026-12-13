@@ -316,14 +316,17 @@ def album_refill(yt: YTMusic, mode: AlbumMode, gen, pid: str, size: int, blockli
     if not saved:  # first refill of a playlist made before leftovers were kept
         saved = current
     pruned = {t.video_id for t in current if gen.mode.unwanted(t, blocklist)}
+    # A thumbs-down marks a sung track, whether or not a filter catches it too: log it apart from the
+    # plain removals so it isn't read as a dislike of the style.
+    disliked = {t["videoId"] for t in entries if t.get("likeStatus") == "DISLIKE"}
+    if disliked:
+        fz.save_tracks(mode.vocal, fz.load_tracks(mode.vocal) + [t for t in current if t.video_id in disliked])
     if not _remove_entries(yt, pid, [t for t in entries if t["videoId"] in pruned],
                            "track(s) that no longer pass the filters"):
         return 1
     current = [t for t in current if t.video_id not in pruned]
     saved = [t for t in saved if t.video_id not in pruned]  # filtered out, not removed by hand
-    # A thumbs-down marks a sung track: take it out, never bring it back, and keep it apart from the
-    # plain removals so it isn't read as a dislike of the style.
-    disliked = {t["videoId"] for t in entries if t.get("likeStatus") == "DISLIKE"} - pruned
+    disliked -= pruned  # the rest: take out and never bring back
     if disliked:
         if not _remove_entries(yt, pid, [t for t in entries if t["videoId"] in disliked],
                                "thumbs-down (vocal) track(s)"):
@@ -331,7 +334,6 @@ def album_refill(yt: YTMusic, mode: AlbumMode, gen, pid: str, size: int, blockli
         vocal = [t for t in current if t.video_id in disliked]
         removed += vocal
         fz.save_tracks(mode.removed, removed)
-        fz.save_tracks(mode.vocal, fz.load_tracks(mode.vocal) + vocal)
         current = [t for t in current if t.video_id not in disliked]
         saved = [t for t in saved if t.video_id not in disliked]
     newly_removed, add, rest = fz.refill_plan(current, saved, leftovers, removed, size, blocklist, gen.mode)
@@ -383,8 +385,11 @@ def classical_refill(yt: YTMusic, gen: Generator, pid: str, size: int) -> int:
         print(f"{hidden} track(s) in the playlist aren't listed by YouTube; counting them toward the size.",
               file=sys.stderr)
     size = min(size, MAX_PLAYLIST) - hidden
-    current = [(t["videoId"], f"{t.get('title') or ''} {(t.get('album') or {}).get('name') or ''}")
-               for t in entries]
+    current = []
+    for t in entries:
+        title, album = t.get("title") or "", (t.get("album") or {}).get("name") or ""
+        artists = [a["name"] for a in t.get("artists") or [] if a.get("name")]
+        current.append((t["videoId"], f"{title} {album}", work_id(title, artists, album)))
     print(f"{len(current)} tracks in the playlist; searching for what passes the filters…", file=sys.stderr)
     remove, add = gen.refill_plan(current, size)
     gone = set(remove)
