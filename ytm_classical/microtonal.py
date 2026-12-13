@@ -119,6 +119,9 @@ QUERIES: tuple[str, ...] = (
     "Socratic Swansongs", "Gary Garrett septimal", "Rod Poole just intonation guitar",
     "Hans-André Stamm enharmonic", "Harai Tamanegiro temperament", "HEHEHE I AM A SUPAHSTAR SAGA TET",
     "MegaloDapper just intonation", "Publio Delgado microtonal",
+    # Artists MusicBrainz tags microtonal or xenharmonic (2026-12-13), on trial. The rest it lists aren't on
+    # YouTube Music, or are drone (Tony Conrad, Kali Malone) or drum-led (Jute Gyte, Horse Lords).
+    "Carlo Serafini microtonal", "Neil Haverstick", "Syzygys", "Cryptic Ruse",
 )
 
 # Hand-curated playlists, also from #found-xen-music. Their tracks skip the tuning-name check (titles like
@@ -150,7 +153,8 @@ _LOOSE = re.compile(r"\b(?:porcupine|mavila|pajara|orwell|xen|fokker|harmonic se
 _CONTEXT = re.compile(r"temperament|tuning|\btuned\b|\bedo\b|\borgan\b|\bhuygens")
 TRUSTED = re.compile(
     r"\b(norokusi|seasons of - microtonal music|lumatone keyboard|tapeworm saga|luke palmer|hexana|"
-    r"claudi meneghin|socratic swansongs|pseud sapien|neil thornock)\b"
+    r"claudi meneghin|socratic swansongs|pseud sapien|neil thornock|"
+    r"neil haverstick|syzygys|cryptic ruse)\b"  # MusicBrainz-tagged microtonal, on trial (2026-12-13)
 )
 
 # Drums, percussion, and genres that almost always have a beat.
