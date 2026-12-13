@@ -111,7 +111,12 @@ a tempo marking. It leaves out composers known only for vocal music, such as Pal
 
 1. It removes every track that fails the filters.
 2. It removes repeat recordings of the same piece, keeping the longest one.
-3. It adds new works until the playlist has `-n` tracks.
+3. It moves the tracks you've played to a private "Classical Archive" playlist (made the first time).
+4. It adds new works until the playlist has `-n` tracks.
+
+"Played" means in your YouTube history, which only goes back about 200 plays, so refill at least that
+often to archive everything. A played work never comes back, in any recording; the list is kept in
+`~/.local/share/ytm-classical/classical-played.json`. Pass `--no-archive` to leave played tracks in.
 
 A new work is never the same work as a track that's already in the playlist.
 
@@ -179,6 +184,10 @@ back, and also lists it in `~/.local/share/ytm-classical/fantasy-vocal.json`, so
 apart from tracks you removed for other reasons.
 It also removes tracks that no longer pass the filters, so tightening a filter and refilling cleans up
 an existing playlist.
+Tracks you've played (your YouTube history: about the last 200 plays) move to a private archive
+playlist, "Forgotten Realms Archive" for fantasy, made the first time, and are listed in
+`~/.local/share/ytm-classical/fantasy-played.json` so they never come back. They don't count as
+removed. `--no-archive` leaves them in.
 
 ## Duplicates between playlists
 

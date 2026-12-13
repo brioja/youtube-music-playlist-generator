@@ -93,3 +93,73 @@ def test_refill_takes_out_thumbs_down_tracks_as_vocal(tmp_path, monkeypatch):
     assert [t.video_id for t in fz.load_tracks(mode.vocal)] == ["b"]
     assert [t.video_id for t in fz.load_tracks(mode.removed)] == ["b"]
     assert [t.video_id for t in fz.load_tracks(tracks_file)] == ["a", "c"]
+
+
+def _archive_yt(tracks, history, archive=None):
+    class YT:
+        removed, added, made = [], {}, []
+        def get_history(self):
+            return [{"videoId": v} for v in history]
+        def get_library_playlists(self, limit):
+            return [{"playlistId": "arch", "title": archive, "owned": True}] if archive else []
+        def get_playlist(self, pid, limit):
+            return {"trackCount": len(tracks), "tracks": tracks} if pid == "p" else {"tracks": [{"videoId": "old"}]}
+        def create_playlist(self, title, desc, privacy_status, video_ids):
+            self.made.append((title, privacy_status))
+            self.added.setdefault("new", []).extend(video_ids)
+            return "new"
+        def remove_playlist_items(self, pid, items):
+            self.removed += [t["videoId"] for t in items]
+            return "STATUS_SUCCEEDED"
+        def add_playlist_items(self, pid, ids, duplicates):
+            self.added.setdefault(pid, []).extend(ids)
+            return {"status": "STATUS_SUCCEEDED"}
+    return YT()
+
+
+def test_refill_moves_played_tracks_to_the_archive_and_never_brings_them_back(tmp_path, monkeypatch):
+    from ytm_classical import cli
+    from ytm_classical import fantasy as fz
+
+    monkeypatch.setattr(cli, "DATA_DIR", tmp_path)
+    mode = cli.ALBUM_MODES["fantasy"]
+    entry = lambda vid, title: {
+        "videoId": vid, "setVideoId": "s" + vid, "title": title, "artists": [{"name": "Derek Fiechter"}],
+        "album": {"name": "Elf Lands"}, "duration_seconds": 200, "likeStatus": "INDIFFERENT"}
+    tracks = [entry("a", "Elven Glade"), entry("b", "Elven Lament")]
+    mode.dir.mkdir(parents=True)
+    tracks_file, leftovers_file = cli._mode_files(mode, "p")
+    fz.save_tracks(tracks_file, fz.from_playlist(tracks))
+    # The played track is also a leftover (it was offered once before): it must not come straight back.
+    fz.save_tracks(leftovers_file, [fz.Track("b", "Elven Lament", "Derek Fiechter", "Elf Lands", 200),
+                                    fz.Track("c", "Moonlit Grove", "Derek Fiechter", "Elf Lands", 200)])
+
+    yt = _archive_yt(tracks, history=["b", "zz"], archive="Forgotten Realms Archive")
+    assert cli.album_refill(yt, mode, fz.FantasyGenerator(yt), "p", 2, []) == 0
+    assert yt.removed == ["b"]
+    assert yt.added == {"arch": ["b"], "p": ["c"]}
+    assert [t.video_id for t in fz.load_tracks(mode.played)] == ["b"]
+    assert fz.load_tracks(mode.removed) == []  # played, not disliked
+    assert [t.video_id for t in fz.load_tracks(tracks_file)] == ["a", "c"]
+
+
+def test_classical_refill_archives_played_works_in_a_new_private_playlist(tmp_path, monkeypatch):
+    from ytm_classical import cli
+
+    monkeypatch.setattr(cli, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(cli, "CLASSICAL_PLAYED", tmp_path / "classical-played.json")
+    tracks = [{"videoId": "a", "setVideoId": "sa", "title": "Symphony No. 5 in C Minor, Op. 67",
+               "artists": [{"name": "Ludwig van Beethoven"}], "album": {"name": "Symphonies"}}]
+    yt = _archive_yt(tracks, history=["a"])
+
+    class Gen:
+        exclude = []
+        def refill_plan(self, current, size):
+            assert current == []
+            return [], []
+
+    gen = Gen()
+    assert cli.classical_refill(yt, gen, "p", 1) == 0
+    assert yt.made == [("Classical Archive", "PRIVATE")] and yt.added == {"new": ["a"]}
+    assert yt.removed == ["a"]
+    assert [w.composer for w in gen.exclude] == ["Ludwig van Beethoven"]
