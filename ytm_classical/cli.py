@@ -45,6 +45,10 @@ class AlbumMode:
     def removed(self) -> Path:  # tracks you took out of a playlist: never again
         return DATA_DIR / f"{self.name}-removed.json"
 
+    @property
+    def vocal(self) -> Path:  # tracks you gave a thumbs-down, which marks them as sung (also in removed)
+        return DATA_DIR / f"{self.name}-vocal.json"
+
 
 ALBUM_MODES = {
     "fantasy": AlbumMode(
@@ -317,6 +321,19 @@ def album_refill(yt: YTMusic, mode: AlbumMode, gen, pid: str, size: int, blockli
         return 1
     current = [t for t in current if t.video_id not in pruned]
     saved = [t for t in saved if t.video_id not in pruned]  # filtered out, not removed by hand
+    # A thumbs-down marks a sung track: take it out, never bring it back, and keep it apart from the
+    # plain removals so it isn't read as a dislike of the style.
+    disliked = {t["videoId"] for t in entries if t.get("likeStatus") == "DISLIKE"} - pruned
+    if disliked:
+        if not _remove_entries(yt, pid, [t for t in entries if t["videoId"] in disliked],
+                               "thumbs-down (vocal) track(s)"):
+            return 1
+        vocal = [t for t in current if t.video_id in disliked]
+        removed += vocal
+        fz.save_tracks(mode.removed, removed)
+        fz.save_tracks(mode.vocal, fz.load_tracks(mode.vocal) + vocal)
+        current = [t for t in current if t.video_id not in disliked]
+        saved = [t for t in saved if t.video_id not in disliked]
     newly_removed, add, rest = fz.refill_plan(current, saved, leftovers, removed, size, blocklist, gen.mode)
     if newly_removed:
         removed += newly_removed

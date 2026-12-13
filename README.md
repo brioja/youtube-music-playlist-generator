@@ -174,6 +174,9 @@ you removed are saved in `~/.local/share/ytm-classical/fantasy-removed.json` and
 YouTube sometimes swaps a track for another version under a new video id and title ("Nepali Folk
 Music - Kathmandu" becomes "Kathmandu"). A missing track whose title matches one still in the
 playlist, by an artist with a shared name, counts as swapped, not removed.
+Give a sung track a thumbs-down instead of removing it: the next refill takes it out, never brings it
+back, and also lists it in `~/.local/share/ytm-classical/fantasy-vocal.json`, so vocal removals stay
+apart from tracks you removed for other reasons.
 It also removes tracks that no longer pass the filters, so tightening a filter and refilling cleans up
 an existing playlist.
 
