@@ -133,7 +133,13 @@ _JUNK_ALBUM = re.compile(
     r"loop|hours?|fan|edm|trance|orchestrated|cinema|film music|best of|classics|greatest|highlights|plays|"
     r"feat|ft|opl3|sound canvas|reggae|latin|bolero|dub|bossa|lounge|hip hop|funk|disco|salsa|flamenco|jazz|blues|country|"
     # Novelty themes and cute game music that kept getting removed by hand
-    r"christmas|santa|north pole|cinco de mayo|spa|deep sea realms|stardew|spiritfarer)\b"
+    r"christmas|santa|north pole|cinco de mayo|spa|deep sea realms|stardew|spiritfarer|"
+    # Removed 2026-12-08..13 at 4-100% against a 0.8% baseline: modern-world novelty albums, sci-fi and
+    # modern ambiences, new-age chillout, and Michael Ghelfi's martial Kingdoms & Conquerors
+    r"oktoberfest|coffee shop|restaurants?|carnival|world of wonders|"
+    r"sci-?fi|modern ambiences( and atmospheres)?|starbreaker|omega horizon|"
+    r"chill\w*|meditation|visuali[sz]ation|astral|tropical|caribbean|barcelona|kilimanjaro|"
+    r"american journey|smoky mountains|crystal healing|kingdoms & conquerors)\b"
 )
 # Performers who re-record other people's soundtracks (or make piano/loop versions of them).
 _COVER_ARTIST = re.compile(

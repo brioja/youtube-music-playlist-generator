@@ -139,6 +139,18 @@ def test_novelty_albums_and_fan_reuploads_are_unwanted():
     assert unwanted(Track("g", "Spaceport", "Derek Fiechter", "Space Station", 200)) is None
 
 
+def test_modern_scifi_and_new_age_albums_are_unwanted():
+    from ytm_classical.fantasy import Track, unwanted
+    for album in ("Oktoberfest", "The Coffee Shop", "Night at the Carnival III", "World of Wonders III",
+                  "Sci-Fi Ambiences and Atmospheres, Vol. 1, Pt. 2", "RPG / Modern Ambiences, Vol. 1, Pt. 1",
+                  "Starbreaker (Original Game Soundtrack)", "Celtic Chillout Beats",
+                  "Astral Journeys: A Window To The Soul", "Kingdoms & Conquerors"):
+        assert unwanted(Track("a", "Calm Theme", "Michael Ghelfi", album, 200)) == "album", album
+    for album in ("RPG / D&D Ambiences and Atmospheres, Vol. 4, Pt. 2", "World of Warcraft: Taverns of Azeroth",
+                  "Medieval Fantasy Libraries"):
+        assert unwanted(Track("b", "Calm Theme", "Michael Ghelfi", album, 200)) is None, album
+
+
 def test_swap_matching_ignores_apostrophes_and_brackets():
     from ytm_classical.fantasy import Track, _same_tune
     t = lambda title: Track("x", title, "A", "", 200)

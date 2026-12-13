@@ -184,7 +184,7 @@ _JUNK = (
     r"\d+ ?hz|solfeggio|binaural|singing bowls?|healing|chakra|reiki|asmr|slowed|reverb|sped up|nightcore|"
     r"8d audio|ringtone|karaoke|backing tracks?|play-?along|drones? for practice|for practice|sleep\w*|"
     r"\d+ hours?|1 hour|loop(?:ed)?|remix\w*|live coding|king gizzard|biptunia|"
-    r"improve your intonation|intonation practice|tuning drone|tuning note|"
+    r"improve your intonation|intonation practice|tuning drone|tuning note|ambient pads?|"
     r"(?:major|minor) chord \d+|tet festival\w*"
 )
 # Drone music: one sustained sound for the whole piece (Tenney's Harmonium and Swell Pieces, Niblock,

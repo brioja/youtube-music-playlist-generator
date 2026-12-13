@@ -123,3 +123,9 @@ def test_drone_albums_and_composers_are_pruned():
     harps = Track("v5", "Study No. 1", "Ensemble", "James Tenney: 64 Studies for 6 Harps", 300)
     assert all(MICROTONAL.unwanted(t) for t in (harmonium, postal, niblock, radigue))
     assert MICROTONAL.unwanted(harps) is None
+
+
+def test_ambient_practice_pads_are_out():
+    from ytm_classical.microtonal import rejected
+    assert rejected("19-EDO E minor (meantone) - Ambient Pad") is not None
+    assert rejected("16-EDO Mavila [7] Ambient pad for guitar modes practice") is not None
