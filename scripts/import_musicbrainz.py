@@ -1,9 +1,9 @@
 """Import extra composers from MusicBrainz (https://musicbrainz.org) into ytm_classical/musicbrainz.json.
 
 MusicBrainz tags people "classical" and "composer". This takes the ones who aren't in composers.py or
-openopus.json yet and who have at least MIN_WORKS works catalogued there (a sign they're recorded), and
+openopus.json yet and who composed at least MIN_WORKS of the works catalogued there (a sign they're recorded), and
 keeps up to WORKS_PER_COMPOSER of their instrumental works, by title, as the composer's search terms.
-MusicBrainz asks for at most one request a second, so a full run takes about an hour; answers are
+MusicBrainz asks for at most one request a second, so a full run takes one to two hours; answers are
 cached in ~/.cache/ytm-classical/musicbrainz/, so a second run is quick. Run it again to refresh:
 
     .venv/bin/python scripts/import_musicbrainz.py
@@ -17,11 +17,12 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from collections import Counter
 from difflib import SequenceMatcher
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from ytm_classical.composers import COMPOSERS  # noqa: E402
+from ytm_classical.composers import COMPOSERS, Composer  # noqa: E402
 from ytm_classical.works import norm  # noqa: E402
 
 API = "https://musicbrainz.org/ws/2/"
@@ -32,6 +33,15 @@ QUERY = "tag:classical AND tag:composer AND type:person"
 SEARCH_CAP = 400  # MusicBrainz refuses search offsets much past this, so split a bigger range by birth year
 MIN_WORKS = 20
 WORKS_PER_COMPOSER = 20
+# Keep the best-catalogued composers only: each one adds up to WORKS_PER_COMPOSER searches to every refill.
+MAX_COMPOSERS = 300
+# People MusicBrainz also tags as these are film/game composers, conductors or pop and jazz musicians,
+# whose catalogued "works" are cues, songs or other composers' pieces they recorded.
+NOT_CLASSICAL = re.compile(r"film|soundtrack|score|video game|\bgame|vgm|anime|television|\btv\b|conductor|"
+                           r"\bpop\b|j-pop|rock|jazz|musical|production music|electronic", re.I)
+# Russian patronymics in MusicBrainz's full names: "Dmitri Dmitrievich Shostakovich".
+HONORIFIC = re.compile(r"^(?:Sir|Dame|Padre|Fr\.|Father)\s+")
+PATRONYMIC = re.compile(r"\s+\w+(?:ovich|evich|ovitch|evitch|ich|ovna|evna)(?=\s)", re.I)
 # Work types that are sung or staged (MusicBrainz's own type names).
 VOCAL_TYPES = {"Song", "Opera", "Aria", "Mass", "Cantata", "Oratorio", "Motet", "Madrigal", "Operetta",
                "Zarzuela", "Partsong", "Song-cycle", "Chanson", "Anthem", "Hymn", "Requiem", "Lied",
@@ -84,12 +94,15 @@ def search_term(title: str) -> str:
 
 
 def works(mbid: str) -> tuple[int, list[str]]:
-    """How many works MusicBrainz has for this composer, and the instrumental whole works among the first
-    few hundred (typed works first: MusicBrainz editors type the better-known ones)."""
-    first = get("work", artist=mbid, limit=100)
+    """How many of the first few hundred works linked to this person they composed, and the instrumental
+    whole works among those (typed works first: MusicBrainz editors type the better-known ones). Works are
+    linked to performers too, so a pianist's list holds the concertos they recorded."""
+    first = get("work", artist=mbid, inc="artist-rels", limit=100)
     found = first["works"]
     for offset in range(100, min(first["work-count"], 300), 100):
-        found += get("work", artist=mbid, limit=100, offset=offset)["works"]
+        found += get("work", artist=mbid, inc="artist-rels", limit=100, offset=offset)["works"]
+    found = [w for w in found if any(r["type"] == "composer" and r.get("artist", {}).get("id") == mbid
+                                     for r in w.get("relations") or [])]
     found.sort(key=lambda w: w.get("type") is None)
     terms = []
     for w in found:
@@ -98,21 +111,43 @@ def works(mbid: str) -> tuple[int, list[str]]:
         t = search_term(w["title"])
         if len(t) >= 4 and norm(t) not in map(norm, terms):
             terms.append(t)
-    return first["work-count"], terms
+    return len(found), terms
+
+
+def latin(name: str) -> bool:
+    return all(not c.isalpha() or ord(c) < 0x250 or 0x1E00 <= ord(c) < 0x1F00 for c in name)
+
+
+def already_known(name: str, known: list[str]) -> bool:
+    """Whether a pool composer has this name, or a spelling of it: "Fryderyk Chopin" is Frédéric Chopin."""
+    n = norm(name)
+    flipped = " ".join(reversed(n.split()))  # MusicBrainz writes Hungarian names surname first
+    if any(SequenceMatcher(None, n, k).ratio() >= 0.85 or flipped == k for k in known):
+        return True
+    words = n.split()
+    return len(words) == 2 and any(
+        k.split()[-1] == words[-1] and SequenceMatcher(None, k.split()[0], words[0]).ratio() >= 0.6
+        for k in known if len(k.split()) >= 2)
 
 
 def main() -> None:
-    known = [norm(n) for c in COMPOSERS for n in (c.name, *c.aliases)]
+    ours = {d["name"] for d in json.loads(OUT.read_text())} if OUT.exists() else set()  # last run's output
+    known = [norm(n) for c in COMPOSERS if c.name not in ours for n in (c.name, *c.aliases)]
+    # A surname only one pool composer has identifies them in track credits ("Haydn: Symphony 94"); a
+    # second composer with it (Michael Haydn) would make it ambiguous, so leave those relatives out.
+    own_surname = Counter(c.surname.lower() for c in COMPOSERS if c.name not in ours)
     found = {a["id"]: a for a in people(1000, 1990)}
     print(f"{len(found)} classical composers in MusicBrainz", file=sys.stderr)
     out = []
     for i, a in enumerate(found.values(), 1):
         name = a["name"]
-        if not re.fullmatch(r"[\w .'’-]+", name) or not re.search(r"[A-Za-z]", name):
+        if not re.fullmatch(r"[\w .'’‐-]+", name) or not latin(name):
             name = a.get("sort-name", "")  # a name in another script: use the Latin sort name, "Glinka, Mikhail"
             name = " ".join(reversed([p.strip() for p in name.split(",", 1)]))
-        if not re.search(r"[A-Za-z]", name) or any(SequenceMatcher(None, norm(name), k).ratio() >= 0.85
-                                                   for k in known):
+        name = HONORIFIC.sub("", PATRONYMIC.sub("", name))
+        if (not re.search(r"[A-Za-z]", name) or already_known(name, known)
+                or own_surname[Composer(name, "modern", ()).surname.lower()] == 1
+                or any(NOT_CLASSICAL.search(t["name"]) for t in a.get("tags") or [])):
             continue
         year = int(((a.get("life-span") or {}).get("begin") or "0")[:4] or 0)
         if not year:
@@ -125,9 +160,10 @@ def main() -> None:
         aliases = sorted({x["name"] for x in a.get("aliases") or []
                           if re.fullmatch(r"[\w .'’-]+", x["name"]) and x["name"] != name})[:3]
         out.append({"name": name, "era": era(year), "forms": terms[:WORKS_PER_COMPOSER], "aliases": aliases,
-                    "works_catalogued": count})
+                    "works_composed": count})
         known.append(norm(name))
-    out.sort(key=lambda d: -d["works_catalogued"])
+    out.sort(key=lambda d: -d["works_composed"])
+    out = out[:MAX_COMPOSERS]
     OUT.write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
     print(f"{len(out)} composers written to {OUT}")
 
