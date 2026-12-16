@@ -82,6 +82,7 @@ MAX_PLAYLIST = 5000  # YouTube's per-playlist cap
 ADD_BATCH = 100
 CLASSICAL_ARCHIVE = "Classical Archive"
 CLASSICAL_PLAYED = DATA_DIR / "classical-played.json"
+CLASSICAL_VOCAL = DATA_DIR / "classical-vocal.json"  # tracks you gave a thumbs-down, which marks them as vocal
 CLIENT_FILE = DATA_DIR / "client.json"  # OAuth client id/secret saved by `ytm-classical login`
 
 
@@ -425,24 +426,37 @@ def _repeated_works(entries: list[dict]) -> list[dict]:
     return repeats
 
 
+def _remember_works(path: Path, entries: list[dict]) -> list[dict]:
+    """Add these playlist entries to the saved list at `path`; returns the whole list."""
+    saved = json.loads(path.read_text()) if path.exists() else []
+    if entries:
+        have = {t["videoId"] for t in saved}
+        saved += [{"videoId": t["videoId"], "title": t.get("title") or "",
+                   "artists": [a["name"] for a in t.get("artists") or [] if a.get("name")],
+                   "album": (t.get("album") or {}).get("name") or ""} for t in entries if t["videoId"] not in have]
+        _write_private(path, json.dumps(saved, indent=1, ensure_ascii=False))
+    return saved
+
+
 def classical_refill(yt: YTMusic, gen: Generator, pid: str, size: int, archive: bool = True) -> int:
     entries, extra, hidden = _playlist_entries(yt, pid)
     if not _remove_entries(yt, pid, extra, "duplicate(s)"):
         return 1
-    played = json.loads(CLASSICAL_PLAYED.read_text()) if CLASSICAL_PLAYED.exists() else []
+    disliked = [t for t in entries if t.get("likeStatus") == "DISLIKE"]
+    vocal = _remember_works(CLASSICAL_VOCAL, disliked)
+    if not _remove_entries(yt, pid, disliked, "thumbs-down (vocal) track(s)"):
+        return 1
+    entries = [t for t in entries if t.get("likeStatus") != "DISLIKE"]
+    moved = []
     if archive:
         moved = _archive_played(yt, pid, entries, CLASSICAL_ARCHIVE)
         if moved is None:
             return 1
-        if moved:
-            played += [{"videoId": t["videoId"], "title": t.get("title") or "",
-                        "artists": [a["name"] for a in t.get("artists") or [] if a.get("name")],
-                        "album": (t.get("album") or {}).get("name") or ""} for t in moved]
-            _write_private(CLASSICAL_PLAYED, json.dumps(played, indent=1, ensure_ascii=False))
-            gone = {t["videoId"] for t in moved}
-            entries = [t for t in entries if t["videoId"] not in gone]
-    # A work you've heard doesn't come back, in this recording or another.
-    gen.exclude += [w for w in (work_id(t["title"], t["artists"], t["album"]) for t in played) if w]
+        gone = {t["videoId"] for t in moved}
+        entries = [t for t in entries if t["videoId"] not in gone]
+    played = _remember_works(CLASSICAL_PLAYED, moved)
+    # A work you've heard or marked as vocal doesn't come back, in this recording or another.
+    gen.exclude += [w for w in (work_id(t["title"], t["artists"], t["album"]) for t in [*played, *vocal]) if w]
     repeats = _repeated_works(entries)
     if not _remove_entries(yt, pid, repeats, "repeat(s) of a piece already in the playlist, keeping the longest"):
         return 1

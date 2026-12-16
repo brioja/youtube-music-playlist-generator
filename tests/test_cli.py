@@ -148,6 +148,7 @@ def test_classical_refill_archives_played_works_in_a_new_private_playlist(tmp_pa
 
     monkeypatch.setattr(cli, "DATA_DIR", tmp_path)
     monkeypatch.setattr(cli, "CLASSICAL_PLAYED", tmp_path / "classical-played.json")
+    monkeypatch.setattr(cli, "CLASSICAL_VOCAL", tmp_path / "classical-vocal.json")
     tracks = [{"videoId": "a", "setVideoId": "sa", "title": "Symphony No. 5 in C Minor, Op. 67",
                "artists": [{"name": "Ludwig van Beethoven"}], "album": {"name": "Symphonies"}}]
     yt = _archive_yt(tracks, history=["a"])
@@ -163,6 +164,32 @@ def test_classical_refill_archives_played_works_in_a_new_private_playlist(tmp_pa
     assert yt.made == [("Classical Archive", "PRIVATE")] and yt.added == {"new": ["a"]}
     assert yt.removed == ["a"]
     assert [w.composer for w in gen.exclude] == ["Ludwig van Beethoven"]
+
+
+def test_classical_refill_takes_out_thumbs_down_works_for_good(tmp_path, monkeypatch):
+    from ytm_classical import cli
+
+    monkeypatch.setattr(cli, "CLASSICAL_PLAYED", tmp_path / "classical-played.json")
+    monkeypatch.setattr(cli, "CLASSICAL_VOCAL", tmp_path / "classical-vocal.json")
+    tracks = [{"videoId": "a", "setVideoId": "sa", "title": "Symphony No. 9 in D Minor, Op. 125: IV. Finale",
+               "artists": [{"name": "Ludwig van Beethoven"}], "album": None, "likeStatus": "DISLIKE"}]
+    yt = _archive_yt(tracks, history=["a"])  # played too, but a thumbs-down isn't archived
+
+    class Gen:
+        def __init__(self):
+            self.exclude = []
+        def refill_plan(self, current, size):
+            assert current == []
+            return [], []
+
+    gen = Gen()
+    assert cli.classical_refill(yt, gen, "p", 1) == 0
+    assert yt.removed == ["a"] and yt.made == [] and yt.added == {}
+    assert [t["videoId"] for t in json.loads(cli.CLASSICAL_VOCAL.read_text())] == ["a"]
+    assert not cli.CLASSICAL_PLAYED.exists()
+    later = Gen()  # a later refill, with the track gone, still keeps the work out
+    assert cli.classical_refill(_archive_yt([], history=[]), later, "p", 1) == 0
+    assert [w.composer for w in later.exclude] == ["Ludwig van Beethoven"]
 
 
 def test_a_short_listing_is_read_again():
