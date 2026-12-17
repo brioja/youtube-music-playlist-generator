@@ -14,6 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import requests
+from ytmusicapi.exceptions import YTMusicServerError
 
 from .composers import COMPOSERS, Composer
 from .works import WorkId, WorkIndex, composer_credits, norm, same_work, title_stem, work_id
@@ -260,12 +261,12 @@ class Generator:
         return self._unwanted(form, evidence=False) is None
 
     def search(self, composer: Composer, form: str) -> list[Track]:
-        for attempt in range(3):  # a 5,000-track run makes thousands of calls; ride out the odd timeout
+        for attempt in range(5):  # a 5,000-track run makes thousands of calls; ride out the odd timeout or 500
             try:
                 results = self.yt.search(f"{composer.name} {form}", filter="songs", limit=self.search_limit)
                 break
-            except (OSError, requests.RequestException):
-                if attempt == 2:
+            except (OSError, requests.RequestException, YTMusicServerError):
+                if attempt == 4:
                     raise
                 time.sleep(2 ** attempt)
         tracks = [t for t in map(to_track, results) if t and t.work.composer == composer.name]

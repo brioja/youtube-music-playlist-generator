@@ -1,5 +1,8 @@
 import random
 
+import pytest
+from ytmusicapi.exceptions import YTMusicServerError
+
 from ytm_classical import generator
 from ytm_classical.generator import Generator
 
@@ -167,3 +170,23 @@ def test_refill_raises_the_composer_cap_only_to_fill(monkeypatch):
     cap = max(g.per_composer, -(-2 * 10 // len(g.pool)))
     _, add = gen().refill_plan([], len(picks))  # far more than the cap allows one composer
     assert len(add) == len(picks) > cap
+
+
+def test_search_rides_out_a_server_error_but_not_an_outage(monkeypatch):
+    monkeypatch.setattr(generator.time, "sleep", lambda s: None)
+
+    class Flaky(FakeYT):
+        failures = 2
+
+        def search(self, query, filter, limit):
+            if self.failures:
+                self.failures -= 1
+                raise YTMusicServerError("Server returned HTTP 500: Internal Server Error.")
+            return super().search(query, filter, limit)
+
+    yt = Flaky()
+    gen = Generator(yt, composers=["Haydn"])
+    assert len(gen.search(gen.pool[0], "symphony")) == 20
+    yt.failures = 100
+    with pytest.raises(YTMusicServerError):
+        gen.search(gen.pool[0], "symphony")
