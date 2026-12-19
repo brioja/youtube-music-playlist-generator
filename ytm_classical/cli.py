@@ -186,8 +186,6 @@ def login(argv) -> int:
                    help="OAuth: the JSON file from Google Cloud > Clients > Download JSON "
                         "(default: newest ~/Downloads/client_secret_*.json, else the saved client)")
     a = p.parse_args(argv)
-    if not 1 <= a.size <= MAX_PLAYLIST:
-        p.error(f"-n must be between 1 and {MAX_PLAYLIST} (YouTube's playlist limit)")
     if a.browser:
         return browser_login(a.profile)
 
